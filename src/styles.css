@@ -786,6 +786,7 @@ footer { max-width: 1180px; border-top-color: var(--line); }
 }
 /* Full landing-page system */
 #search-panel.stories-section {
+  scroll-margin-top: 88px;
   width: 100%;
   max-width: none;
   margin: 0;
