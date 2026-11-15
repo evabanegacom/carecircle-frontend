@@ -1162,6 +1162,23 @@ footer { padding-top: 24px; padding-bottom: 24px; }
   .stories-share, .topic-list button, .how-step { transition: none !important; }
 }
 .appointment-prep { display: grid; gap: 16px; margin: 22px 0; padding: 20px; border: 1px solid #dce8dd; border-radius: 16px; background: linear-gradient(135deg,#f8faf5,#eef5ed); }
+.circle-checkin { display:grid; gap:16px; margin:20px 0 28px; padding:20px; border:1px solid #dce8dd; border-radius:16px; background:linear-gradient(135deg,#f8faf5,#eef5ed); }
+.circle-checkin h3 { margin:6px 0; color:#294c3f; font:500 24px/1.2 var(--serif); }
+.circle-checkin > div:first-child p { max-width:620px; margin:0; color:#687d70; font-size:13px; line-height:1.6; }
+.circle-checkin form { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.circle-checkin form > label:not(.check-label) { display:grid; gap:6px; color:#526b5e; font-size:12px; font-weight:600; }
+.circle-checkin form > label:nth-of-type(3), .circle-checkin form > button { grid-column:1 / -1; }
+.circle-checkin select, .circle-checkin textarea { width:100%; min-height:42px; padding:9px 11px; border:1px solid #dce5da; border-radius:9px; background:white; color:#455a52; font:inherit; }
+.circle-checkin textarea { min-height:70px; resize:vertical; }
+.circle-checkin .check-label { display:flex; align-items:center; gap:8px; color:#526b5e; font-size:12px; }
+.circle-checkin-feed { display:grid; gap:10px; }
+.circle-checkin-feed h4 { margin:0; color:#405b50; font:500 19px var(--serif); }
+.circle-checkin-feed article { padding:12px 14px; border:1px solid #e1e9e0; border-radius:11px; background:#fffefa; }
+.circle-checkin-feed article b { color:#355a4b; font-size:13px; }
+.circle-checkin-feed article b span { font-weight:500; }
+.circle-checkin-feed article small { display:block; margin-top:4px; color:#7a8c81; font-size:11px; }
+.circle-checkin-feed article p { margin:8px 0 0; color:#526b5e; font-size:13px; line-height:1.5; white-space:pre-wrap; }
+.care-circle-note { color:#718078; font-size:12px; line-height:1.6; }
 .appointment-prep h4 { margin: 6px 0; color: #294c3f; font: 500 23px/1.2 var(--serif); }
 .appointment-prep p { margin: 0; color: #687d70; font-size: 14px; line-height: 1.6; }
 .appointment-question-list { display: grid; gap: 8px; }
@@ -1170,11 +1187,21 @@ footer { padding-top: 24px; padding-bottom: 24px; }
 .appointment-prep-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(180px,.55fr); gap: 12px; }
 .appointment-prep-fields label { display: grid; gap: 6px; color: #526b5e; font-size: 13px; font-weight: 600; }
 .appointment-prep-fields input { min-height: 44px; padding: 9px 11px; border: 1px solid #dce5da; border-radius: 9px; background: white; }
+.prep-note-picker { display:grid; gap:8px; padding:14px; border:1px solid #dce8dd; border-radius:12px; background:#fffefa; }
+.prep-note-picker > b { color:#405b50; font-size:13px; }
+.prep-note-picker > small { color:#718078; font-size:11px; }
+.prep-note-picker label { display:flex; align-items:flex-start; gap:9px; color:#526b5e; font-size:12px; }
+[data-theme="dark"] .prep-note-picker { border-color:#35483d; background:#1c2922; }
+[data-theme="dark"] .prep-note-picker > b, [data-theme="dark"] .prep-note-picker label { color:#dbe6dc; }
 [data-theme="dark"] .appointment-prep { border-color: #35483d; background: linear-gradient(135deg,#1c2922,#18241e); }
+[data-theme="dark"] .circle-checkin { border-color:#35483d; background:linear-gradient(135deg,#1c2922,#18241e); }
+[data-theme="dark"] .circle-checkin h3, [data-theme="dark"] .circle-checkin-feed h4 { color:#edf2e8; }
+[data-theme="dark"] .circle-checkin > div:first-child p, [data-theme="dark"] .circle-checkin form > label, [data-theme="dark"] .circle-checkin-feed article p { color:#b4c3b8; }
+[data-theme="dark"] .circle-checkin-feed article { border-color:#35483d; background:#1c2922; }
 [data-theme="dark"] .appointment-prep h4 { color: #edf2e8; }
 [data-theme="dark"] .appointment-prep p, [data-theme="dark"] .appointment-prep-fields label { color: #b4c3b8; }
 [data-theme="dark"] .appointment-question-list label { border-color: #35483d; color: #d6e5d8; background: #202e26; }
-@media (max-width: 600px) { .appointment-prep { padding: 16px; } .appointment-prep-fields { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .appointment-prep { padding: 16px; } .appointment-prep-fields { grid-template-columns: 1fr; } .circle-checkin { padding:16px; } .circle-checkin form { grid-template-columns:1fr; } .circle-checkin form > label, .circle-checkin form > button { grid-column:1; } }
 
 /* Enforce a readable type floor across every app screen and breakpoint. */
 :where(header, main, footer) :is(small, label, button, a, input, textarea, select, li, span, strong, b, summary, dt, dd, th, td, legend, figcaption) {
