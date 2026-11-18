@@ -411,6 +411,12 @@ footer > small { font-size: 9px; }
 .quiet-empty { padding:16px; color:#89958d; font-size:13px; line-height:1.6; }
 .account-page { min-height:60vh; }.account-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:17px 0; }
 .account-card { margin:14px 0; padding:20px; border:1px solid #e7e9e1; border-radius:12px; background:#fff; }
+.privacy-policy { max-width: 850px; margin: 24px auto; padding: clamp(20px,4vw,40px); line-height: 1.75; }
+.privacy-policy h2 { margin: 30px 0 8px; color: #405b50; font: 500 24px var(--serif); }
+.privacy-policy h2:first-child { margin-top: 0; }
+.privacy-policy p { margin: 10px 0 16px; color: #59665e; }
+[data-theme="dark"] .privacy-policy h2 { color: #c2dbc9; }
+[data-theme="dark"] .privacy-policy p { color: #b4c3b8; }
 .account-card h3 { display:flex; align-items:center; gap:9px; margin:0 0 15px; color:#405b50; font:500 21px var(--serif); }.account-card h3 svg { width:19px; color:#648e7f; }
 .account-row,.notification-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:12px 0; border-top:1px solid #eff0e9; }.account-row>button:first-child,.notification-row button { flex:1; border:0; color:#50675c; background:none; text-align:left; }.account-row b,.account-row small,.notification-row b,.notification-row small { display:block; }.account-row small,.notification-row small { margin-top:5px; color:#909a92; font-size:11px; }.account-row>button:last-child { display:grid; place-items:center; width:40px; height:40px; border:1px solid #e9eae3; border-radius:8px; color:#987a6c; background:white; }
 .settings-form { display:flex; flex-direction:column; gap:12px; }.settings-form>label,.modal-form>label { display:flex; flex-direction:column; gap:6px; color:#52685d; font-size:12px; font-weight:600; }.settings-form input:not([type=checkbox]),.settings-form textarea { min-height:42px; padding:9px 11px; border:1px solid #e2e8e0; border-radius:8px; color:#455a52; background:#fcfdfb; }.settings-form .check-label,.modal-form .check-label { flex-direction:row; align-items:center; font-weight:500; }.check-label input { width:17px; height:17px; accent-color:#438878; }
