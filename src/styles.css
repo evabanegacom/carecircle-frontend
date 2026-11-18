@@ -1905,3 +1905,11 @@ footer { padding-top: 24px; padding-bottom: 24px; }
   .game-promo,.game-answers button,.game-primary-button,.game-progress-track span { transition:none; }
   .game-question-card,.game-feedback { animation:none; }
 }
+.nav-logout { display:none; }
+@media (max-width:760px) {
+  .header-actions .header-join[aria-label="Sign out"] { display:none; }
+  .nav-links .nav-logout { display:flex;align-items:center;gap:10px;min-height:46px;margin-top:6px;padding:0 14px;border-top:1px solid #e7e9e1;border-radius:0;color:#a34e43;background:transparent;font-size:13px;font-weight:700; }
+  .nav-links .nav-logout:hover { color:#863b32;background:#fbf0ec; }
+}
+[data-theme="dark"] .nav-links .nav-logout { border-color:#354b3e;color:#efaa99; }
+[data-theme="dark"] .nav-links .nav-logout:hover { color:#ffd0c4;background:#352723; }
