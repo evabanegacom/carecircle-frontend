@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 112">
+ <defs><linearGradient id="shirt" x2="0" y2="1"><stop stop-color="#ff9baf"/><stop offset="1" stop-color="#ed668f"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#a96143"/><stop offset="1" stop-color="#79422f"/></linearGradient><linearGradient id="jeans" x2="0" y2="1"><stop stop-color="#6aa9d9"/><stop offset="1" stop-color="#316797"/></linearGradient><filter id="s" x="-30%" y="-25%" width="160%" height="160%"><feDropShadow dx="0" dy="3" stdDeviation="2" flood-color="#4c3a4e66"/></filter></defs>
+ <!-- Stable full-body heroine: dark natural curls, warm brown skin and pink shirt. -->
+ <g filter="url(#s)" stroke="#49313c" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse cx="48" cy="104" rx="25" ry="6" fill="#506a6550" stroke="none"/>
+  <!-- sneakers -->
+  <path d="M28 91q-5 11 1 14h17q4-5-3-12zM55 92q-5 10 0 13h18q5-5-4-12z" fill="#fff1df" stroke-width="3"/><path d="M30 101h15m13 1h15" stroke="#e88b88" stroke-width="3"/>
+  <!-- legs -->
+  <path d="M33 72h30l-3 22q-8 5-14 0l-2-15-3 15q-8 4-13-1z" fill="url(#skin)" stroke-width="3"/>
+  <!-- shorts -->
+  <path d="M30 66h36l-3 15q-7 4-17 0-10 5-17 0z" fill="#5279a9" stroke-width="3"/><path d="M48 69v11" stroke="#314f7a" stroke-width="2"/>
+  <!-- arms behind shirt -->
+  <path d="M32 42q-10 5-12 20l-4 10q2 6 7 3l8-13 8-8m25-12q11 6 13 20l6 9q-1 6-7 4l-11-13-7-9" fill="url(#skin)" stroke-width="3"/>
+  <!-- pink tee -->
+  <path d="M34 38q14-9 29 0l10 12-8 8-3-4 2 17q-17 8-35 0l3-17-4 4-8-8z" fill="url(#shirt)" stroke-width="3.5"/><path d="M43 38q5 8 11 0" fill="none" stroke="#c9587d" stroke-width="3"/>
+  <!-- neck and ears -->
+  <path d="M41 31h15v13q-7 8-15 0z" fill="url(#skin)" stroke-width="2.5"/><ellipse cx="28" cy="25" rx="5" ry="7" fill="url(#skin)" stroke-width="2.5"/><ellipse cx="68" cy="25" rx="5" ry="7" fill="url(#skin)" stroke-width="2.5"/>
+  <!-- face -->
+  <path d="M29 20q0-19 19-19t19 19v11q-3 17-19 18-16-2-19-18z" fill="url(#skin)" stroke-width="3"/>
+  <!-- hair cap and textured curls -->
+  <path d="M27 23q-4-13 4-19 7-8 15-2 9-7 16 0 10-1 12 10 5 6 0 16l-6-7-5-8q-10 8-25 6l-8 11z" fill="#302734" stroke-width="3.5"/>
+  <g fill="#3c3040" stroke="#302734" stroke-width="2"><circle cx="30" cy="14" r="7"/><circle cx="39" cy="8" r="7"/><circle cx="50" cy="7" r="7"/><circle cx="62" cy="10" r="7"/><circle cx="69" cy="17" r="7"/><circle cx="29" cy="24" r="6"/></g>
+  <!-- expressive eyes, brows and smile -->
+  <path d="M36 26q4-3 8 0m9 0q4-3 8 0" fill="none" stroke="#462d2d" stroke-width="2.5"/><ellipse cx="40" cy="31" rx="2" ry="3" fill="#241d28" stroke="none"/><ellipse cx="57" cy="31" rx="2" ry="3" fill="#241d28" stroke="none"/><path d="M43 39q5 5 11 0" fill="none" stroke="#6e2e3b" stroke-width="2.5"/><path d="M33 36q4 3 7 0m17 0q4 3 7 0" fill="#d87669" opacity=".55" stroke="none"/>
+  <!-- little star patch on her shirt -->
+  <path d="M53 56c-4-7-13-1 0 10 13-11 4-17 0-10z" fill="#fff7e8" stroke="#e9869b" stroke-width="1.5"/>
+ </g>
+</svg>
