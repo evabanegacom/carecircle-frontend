@@ -203,24 +203,16 @@ export default function HealthQuest({ back }: { back: () => void }) {
       <div className="quest-objective"><span className="quest-objective-icon"><Sparkles size={17}/></span><span><b>YOUR MISSION</b><small>{mission.objective}</small></span><span className="quest-counter">{game.collected}<i>/</i>{mission.items.length} <small>ITEMS</small></span></div>
 
       <section className="quest-game-card" aria-label={`Playable ${mission.location.toLowerCase()} adventure`}>
-        <div className="quest-canvas-wrap">
-          <div className="quest-game-hud">
+        <div className="quest-game-hud">
           <div className="quest-hud-title"><span className="quest-hud-mark"><img src="/game-assets/quest-logo.svg" alt=""/></span><span><b>PeerCare Health Quest</b><small>{mission.title}</small></span></div>
           <div className="quest-hud-collected" aria-label={`${game.collected} of ${mission.items.length} items collected`}>
             {mission.items.map(item => <span className={`quest-item-chip ${collected.has(item.id) ? 'is-collected' : ''}`} key={item.id} title={item.label}><img src={`/game-assets/${item.asset}`} alt=""/>{collected.has(item.id) && <i><Check size={10}/></i>}</span>)}
           </div>
           <div className="quest-hud-stats"><span className="quest-hearts" aria-label={`${game.health} hearts remaining`}>{[0, 1, 2].map(index => <Heart key={index} size={17} fill={index < game.health ? 'currentColor' : 'none'} className={index < game.health ? 'heart-active' : 'heart-empty'}/>)}</span><span className="quest-score"><Sparkles size={14}/>{game.score}</span>{game.timeRemaining !== null && game.stage === 'collect' && <span className={`quest-timer ${game.timeRemaining <= 20 ? 'is-urgent' : ''}`} aria-label={`${game.timeRemaining} seconds to find the care kit`}><Clock size={13}/>{Math.floor(game.timeRemaining / 60)}:{String(game.timeRemaining % 60).padStart(2, '0')}</span>}<button className="quest-pause-button" onClick={() => changePaused(!paused)} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? <Play size={16} fill="currentColor"/> : <Pause size={16} fill="currentColor"/>}</button></div>
-          </div>
+        </div>
+        <div className="quest-canvas-wrap">
           <div ref={gameMountRef} className="quest-canvas quest-phaser-root" role="img" aria-label={`Kemi explores the ${mission.location.toLowerCase()}. Use the arrow keys or WASD to move, Shift to run, and E at the goal.`} />
           {!game.started && <div className="quest-intro-scrim"><div className="quest-intro-card" role="dialog" aria-modal="true" aria-labelledby="quest-intro-title"><img className="quest-intro-kemi" src="/game-assets/kemi-walk-0.svg" alt="Kemi, ready to run"/><span className="quest-eyebrow">KEMI NEEDS YOUR HELP</span><h2 id="quest-intro-title">{mission.title}</h2><p>{mission.opening}</p><ol><li><b>{mission.id === 'relative-care' ? 'Collect five sealed care packs' : 'Collect five items'}</b><span>{mission.objective}</span></li><li><b>Dodge the {mission.hazardName}</b><span>Keep all three hearts.</span></li><li><b>Follow the arrow to the {mission.goalName}</b><span>Press E, then complete {mission.lesson.length} steps.</span></li></ol><button className="quest-primary-button" onClick={startMission}><Play size={16} fill="currentColor"/> Start the mission</button></div></div>}
-          <div className="quest-mobile-pad" aria-label="Touch movement controls">
-            <button className="pad-up" aria-label="Move up" onPointerDown={e => touchStart(e, 'up')} onPointerUp={e => touchEnd(e, 'up')} onPointerCancel={e => touchEnd(e, 'up')}><ChevronUp size={24}/></button>
-            <button className="pad-left" aria-label="Move left" onPointerDown={e => touchStart(e, 'left')} onPointerUp={e => touchEnd(e, 'left')} onPointerCancel={e => touchEnd(e, 'left')}><ChevronLeft size={24}/></button>
-            <span className="pad-center"><Sparkles size={14}/></span>
-            <button className="pad-right" aria-label="Move right" onPointerDown={e => touchStart(e, 'right')} onPointerUp={e => touchEnd(e, 'right')} onPointerCancel={e => touchEnd(e, 'right')}><ChevronRight size={24}/></button>
-            <button className="pad-down" aria-label="Move down" onPointerDown={e => touchStart(e, 'down')} onPointerUp={e => touchEnd(e, 'down')} onPointerCancel={e => touchEnd(e, 'down')}><ChevronDown size={24}/></button>
-            <button className={`pad-run ${running ? 'is-running' : ''}`} aria-label={running ? 'Stop running' : 'Run'} onPointerDown={e => { e.preventDefault(); setRunning(true) }} onPointerUp={e => { e.preventDefault(); setRunning(false) }} onPointerCancel={() => setRunning(false)}><span>➤</span></button>
-          </div>
           {game.started && game.stage === 'collect' && game.collected === mission.items.length && <button className="quest-goal-interact" onClick={useGoal}><span className="quest-goal-key">E</span>{selectedMission === 'clean-hands' ? 'Start handwashing' : selectedMission === 'rainbow-snack' ? 'Build your picnic snack' : 'Start Nia’s care plan'}<ArrowRight size={16}/></button>}
           {game.started && game.stage === 'treat' && nearTreatmentTarget && washStep && <div className="quest-treatment-prompt" role="status"><span>PRESS <b>{directionArrow[washStep.direction]}</b></span><strong>{washStep.name}</strong><small>Stay close to Nia · the germ sprites are still moving</small></div>}
           {game.started && game.stage === 'treat' && !nearTreatmentTarget && <div className="quest-treatment-away" role="status">Run back to Nia’s bedside when the path is clear.</div>}
@@ -233,6 +225,14 @@ export default function HealthQuest({ back }: { back: () => void }) {
         <div className="quest-controls-row">
           <div className="quest-control-hint"><span className="quest-control-key">W A S D</span><span className="quest-control-key">↑ ↓ ← →</span><small>Move around</small><span className="quest-control-divider"/><span className="quest-control-key">SHIFT</span><small>Run</small>{game.stage === 'collect' && <><span className="quest-control-divider"/><span className="quest-control-key">E</span><small>Use {mission.goalName}</small></>}</div>
           {(game.stage === 'wash' || game.stage === 'treat') && <div className={`quest-wash-hud ${game.stage === 'treat' ? 'quest-treatment-hud' : ''}`}><span className="quest-wash-step">{String(game.washStep + 1).padStart(2, '0')} <i>/ {String(mission.lesson.length).padStart(2, '0')}</i></span><span className="quest-wash-copy"><b>{washStep?.name || (game.stage === 'treat' ? 'Treatment complete!' : 'All clean!')}</b><small>{game.stage === 'treat' ? 'Stay close and press the arrow shown by Nia' : 'Press the matching arrow to continue'}</small></span></div>}
+          <div className="quest-mobile-pad" aria-label="Touch movement controls">
+            <button className="pad-up" aria-label="Move up" onPointerDown={e => touchStart(e, 'up')} onPointerUp={e => touchEnd(e, 'up')} onPointerCancel={e => touchEnd(e, 'up')}><ChevronUp size={24}/></button>
+            <button className="pad-left" aria-label="Move left" onPointerDown={e => touchStart(e, 'left')} onPointerUp={e => touchEnd(e, 'left')} onPointerCancel={e => touchEnd(e, 'left')}><ChevronLeft size={24}/></button>
+            <span className="pad-center"><Sparkles size={14}/></span>
+            <button className="pad-right" aria-label="Move right" onPointerDown={e => touchStart(e, 'right')} onPointerUp={e => touchEnd(e, 'right')} onPointerCancel={e => touchEnd(e, 'right')}><ChevronRight size={24}/></button>
+            <button className="pad-down" aria-label="Move down" onPointerDown={e => touchStart(e, 'down')} onPointerUp={e => touchEnd(e, 'down')} onPointerCancel={e => touchEnd(e, 'down')}><ChevronDown size={24}/></button>
+            <button className={`pad-run ${running ? 'is-running' : ''}`} aria-label={running ? 'Stop running' : 'Run'} onPointerDown={e => { e.preventDefault(); setRunning(true) }} onPointerUp={e => { e.preventDefault(); setRunning(false) }} onPointerCancel={() => setRunning(false)}><span>➤</span></button>
+          </div>
         </div>
       </section>
 

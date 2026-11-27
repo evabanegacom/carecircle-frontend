@@ -26,6 +26,7 @@ export class PhaserQuestScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite
   private goalObject!: Phaser.GameObjects.Image
   private goalRing!: Phaser.GameObjects.Ellipse
+  private goalTrail!: Phaser.GameObjects.Graphics
   private goalArrow!: Phaser.GameObjects.Text
   private goalStatus!: Phaser.GameObjects.Text
   private playerSensor!: Phaser.GameObjects.Zone
@@ -60,6 +61,7 @@ export class PhaserQuestScene extends Phaser.Scene {
     const goalKey = world.missionId === 'clean-hands' ? 'sink' : world.missionId === 'rainbow-snack' ? 'picnicTable' : 'patientBed'
     const hazardKey = world.missionId === 'rainbow-snack' ? 'crumb' : 'germ'
     this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, backgroundKey).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(0)
+    this.goalTrail = this.add.graphics().setDepth(4).setVisible(false)
 
     // Soft drifting pollen adds a little life without cluttering the floor.
     for (let index = 0; index < 7; index++) {
@@ -90,9 +92,9 @@ export class PhaserQuestScene extends Phaser.Scene {
     const itemArt: Record<string, string> = Object.fromEntries(mission.items.map(item => [item.id, item.id]))
     const itemColors: Record<string, number> = { soap: 0xff67a8, towel: 0x28bde9, brush: 0xff8da9, wash: 0x35c4e7, sanitizer: 0x43c98f, apple: 0xf14653, berry: 0x665dd7, banana: 0xf2bd38, carrot: 0xf18435, orange: 0xff9d32 }
     for (const item of world.items) {
-      const halo = this.add.ellipse(item.x, item.y, 37, 32, 0xfffbef, .92).setStrokeStyle(2, itemColors[item.id], 1).setDepth(item.y - 1)
+      const halo = this.add.ellipse(item.x, item.y, 46, 40, 0xfffbef, .96).setStrokeStyle(3, itemColors[item.id], 1).setDepth(item.y - 1)
       this.itemHalos.set(item.id, halo)
-      const sprite = this.add.image(item.x, item.y, itemArt[item.id]).setDisplaySize(27, 29).setDepth(11)
+      const sprite = this.add.image(item.x, item.y, itemArt[item.id]).setDisplaySize(33, 35).setDepth(11)
       this.tweens.add({ targets: sprite, y: item.y - 7, scaleX: sprite.scaleX * 1.09, scaleY: sprite.scaleY * 1.09, duration: 880 + item.phase * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
       this.itemSprites.set(item.id, sprite)
       const sensor = this.add.zone(item.x, item.y, 42, 42)
@@ -137,7 +139,7 @@ export class PhaserQuestScene extends Phaser.Scene {
       const sprite = this.itemSprites.get(item.id)
       if (!sprite) continue
       this.tweens.killTweensOf(sprite)
-      sprite.setDisplaySize(27, 29).setPosition(item.x, item.y).setVisible(true).setAlpha(1).setAngle(0)
+      sprite.setDisplaySize(33, 35).setPosition(item.x, item.y).setVisible(true).setAlpha(1).setAngle(0)
       this.itemHalos.get(item.id)?.setVisible(true)
       this.tweens.add({ targets: sprite, y: item.y - 7, scaleX: sprite.scaleX * 1.09, scaleY: sprite.scaleY * 1.09, duration: 880 + item.phase * 70, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     }
@@ -187,6 +189,22 @@ export class PhaserQuestScene extends Phaser.Scene {
     this.goalArrow.setVisible(showRoute)
     this.goalRing.setVisible(allItemsFound && world.stage !== 'complete')
     this.goalStatus.setVisible(allItemsFound)
+    this.goalTrail.clear().setVisible(showRoute)
+    if (showRoute) {
+      const startX = world.player.x
+      const startY = world.player.y - 24
+      const endX = mission.goal.x
+      const endY = mission.goal.y - 30
+      const distance = Math.hypot(endX - startX, endY - startY)
+      const dotCount = Math.floor(distance / 30)
+      for (let index = 1; index < dotCount; index++) {
+        const progress = index / dotCount
+        const x = startX + (endX - startX) * progress
+        const y = startY + (endY - startY) * progress
+        this.goalTrail.lineStyle(2, 0x173d70, 0.76).strokeCircle(x, y, 7)
+        this.goalTrail.fillStyle(0xffdc4d, 1).fillCircle(x, y, 4)
+      }
+    }
     if (allItemsFound) {
       this.goalStatus.setText(world.stage === 'collect' ? `PRESS E  ·  ${world.missionId === 'clean-hands' ? 'WASH HANDS' : world.missionId === 'rainbow-snack' ? 'BUILD SNACK' : 'HELP NIA'}` : world.stage === 'wash' || world.stage === 'treat' ? `${world.washStep + 1} / ${mission.lesson.length}  ·  ${mission.lesson[world.washStep]?.name.toUpperCase() || 'FINISH'}` : world.stage === 'failed' ? 'TIME IS UP' : 'MISSION COMPLETE!')
     }
@@ -297,7 +315,7 @@ export function createQuestPhaserGame(parent: HTMLElement, worldRef: MutableRefO
     transparent: false,
     scale: { mode: Phaser.Scale.ENVELOP, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false, gravity: { x: 0, y: 0 } } },
-    render: { antialias: true, roundPixels: false },
+    render: { antialias: true, roundPixels: true },
     scene: [new PhaserQuestScene(worldRef, pausedRef, onSnapshot, onReady)],
   })
 }

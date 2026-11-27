@@ -213,7 +213,7 @@
 
 /* Game-first composition: the scene fills the card and its HUD/controls sit
    over the artwork like the supplied reference screen. */
-.quest-game-card { border:3px solid #e7f7ff; border-radius:23px; background:#173d70; box-shadow:0 18px 50px #234a7028; }
+.quest-game-card { position:relative; border:3px solid #e7f7ff; border-radius:23px; background:#173d70; box-shadow:0 18px 50px #234a7028; }
 .quest-mission-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin:0 0 13px; }
 .quest-mission-card { display:flex; align-items:center; gap:12px; min-width:0; padding:10px 13px; border:2px solid #dfece1; border-radius:16px; text-align:left; color:#385873; background:linear-gradient(125deg,#fffefa,#f4fbf5); box-shadow:0 5px 14px #3356410b; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
 .quest-mission-card:not(:disabled):hover { transform:translateY(-2px); border-color:#91cbbc; box-shadow:0 8px 20px #33564118; }
@@ -340,6 +340,26 @@
   .quest-mobile-pad .pad-run { width:44px; height:44px; font-size:21px; }
 }
 
+.quest-game-card { border-color:#64d9ff; background:#102b59; box-shadow:0 18px 48px #123b7040,0 0 0 4px #bdefff55; }
+.quest-canvas-wrap { background:#1676a2; }
+.quest-game-hud { border-color:#5cd9ff; background:linear-gradient(105deg,#092b60f5,#164b8cf2); box-shadow:0 5px 0 #092653b8,0 9px 24px #09244c55; }
+.quest-hud-title b { color:#fff; }
+.quest-hud-title small { color:#c2eaff; }
+.quest-item-chip { border-color:#60d7ff; background:#f7fdff; box-shadow:inset 0 0 0 1px #007db733,0 2px 8px #051f4844; }
+.quest-item-chip.is-collected { border-color:#ffca3a; background:#fff4ba; box-shadow:0 0 0 2px #ffca3a66,0 0 15px #ffdf54; }
+.quest-hearts { color:#ff5575; background:#193b76; }
+.quest-hearts .heart-empty { color:#88a5cf; }
+.quest-score { color:#ffe989; background:#173b78; }
+.quest-pause-button { border-color:#9aeaff; color:#fff; background:linear-gradient(#23c8ff,#087ee3); box-shadow:0 3px 0 #0758ad; }
+.quest-pause-button:hover { background:linear-gradient(#54dcff,#168fe9); }
+.quest-world-message { border:2px solid #ffe26a; color:#fff; background:#102f68f2; box-shadow:0 5px 0 #071f4c88,0 10px 24px #071f4c55; }
+.quest-world-message.message-success { border-color:#b8f078; color:#f4ffdf; background:#17613ff2; }
+.quest-controls-row { border-top:1px solid #cceeff; background:#e9f7ff; }
+.quest-control-key { border-color:#a7d8ed; border-bottom-color:#68b4d7; color:#164776; background:#fff; }
+.quest-mobile-pad button { border-color:#a9edff; color:#fff; background:#103a71e8; }
+.quest-mobile-pad button:active { background:#087fb7; }
+.quest-mobile-pad .pad-run.is-running { background:#e88818; }
+
 .quest-timer { display:inline-flex; align-items:center; gap:5px; padding:7px 9px; border-radius:999px; color:#fff4c9; background:#263a7b; font-size:12px; font-weight:900; font-variant-numeric:tabular-nums; }
 .quest-timer.is-urgent { color:#fff; background:#d84458; animation:quest-timer-pulse .8s ease-in-out infinite alternate; }
 @keyframes quest-timer-pulse { to { box-shadow:0 0 0 4px #ff6e7444; } }
@@ -355,4 +375,17 @@
   .quest-treatment-prompt { top:80px; min-width:175px; padding:7px 11px; }
   .quest-treatment-prompt strong { font-size:12px; }
   .quest-treatment-away { bottom:9px; max-width:75%; text-align:center; font-size:9px; }
+}
+
+@media (max-width:760px) {
+  .quest-canvas-wrap { height:min(58vh,500px); height:min(58svh,500px); min-height:300px; aspect-ratio:auto; }
+  .quest-game-hud { position:relative; inset:auto; margin:0; border-radius:14px; }
+  .quest-canvas-wrap > .quest-phaser-root { inset:0; }
+  .quest-controls-row { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:9px; min-height:0; padding:10px 8px; }
+  .quest-controls-row .quest-mobile-pad { position:relative; inset:auto; display:grid; margin:0; }
+  .quest-wash-hud { width:100%; justify-content:center; margin:0; }
+}
+
+@media (max-width:520px) {
+  .quest-canvas-wrap { height:min(54vh,430px); height:min(54svh,430px); min-height:280px; }
 }
