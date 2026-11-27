@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 170" fill="none">
+ <ellipse cx="131" cy="151" rx="107" ry="13" fill="#4B7138" opacity=".26"/>
+ <!-- checkered picnic cloth clearly marks the place where the snack is made -->
+ <path d="M38 78q1-12 15-12h157q13 0 15 12l-11 47H48z" fill="#fff0cf" stroke="#AB5B41" stroke-width="5"/>
+ <path d="M49 74h166l-10 44H58z" fill="url(#checks)" stroke="#E9AA63" stroke-width="3"/>
+ <defs><pattern id="checks" width="28" height="28" patternUnits="userSpaceOnUse"><rect width="28" height="28" fill="#FFF1D2"/><path d="M0 0h14v14H0zm14 14h14v14H14z" fill="#F05E70"/></pattern></defs>
+ <!-- sturdy picnic table -->
+ <path d="m76 124-10 30m127-30 10 30" stroke="#985438" stroke-width="10" stroke-linecap="round"/>
+ <path d="m84 130 38 8m53-8-38 8" stroke="#C77843" stroke-width="6" stroke-linecap="round"/>
+ <!-- large obvious serving platter -->
+ <ellipse cx="130" cy="78" rx="55" ry="28" fill="#5BB8D4" stroke="#27789C" stroke-width="5"/>
+ <ellipse cx="130" cy="75" rx="47" ry="21" fill="#FFFDF0" stroke="#B9E9E8" stroke-width="4"/>
+ <ellipse cx="130" cy="76" rx="37" ry="14" fill="#FFF4D4"/>
+ <!-- rainbow fruit already arranged on the plate -->
+ <circle cx="107" cy="70" r="10" fill="#F34D5F" stroke="#B93148" stroke-width="3"/>
+ <circle cx="128" cy="67" r="9" fill="#5575D7" stroke="#354FA6" stroke-width="3"/>
+ <path d="M140 66q17-9 24 5-11 12-22 5z" fill="#FFD448" stroke="#C48C27" stroke-width="3"/>
+ <circle cx="121" cy="84" r="8" fill="#FF9B37" stroke="#CB6627" stroke-width="3"/>
+ <path d="M99 50q14-13 26-2m21-4q12-8 23 2" stroke="#55B765" stroke-width="5" stroke-linecap="round"/>
+ <!-- tiny stars make it feel like a mission target, without a floating arrow -->
+ <path d="m35 50 4 9 9 4-9 4-4 9-4-9-9-4 9-4zm192 11 3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFF6A8" stroke="#E9B94C" stroke-width="2"/>
+</svg>

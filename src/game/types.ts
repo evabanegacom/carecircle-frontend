@@ -1,4 +1,5 @@
 export type Direction = 'up' | 'down' | 'left' | 'right'
+import type { MissionId } from './scene'
 export type QuestStage = 'collect' | 'wash' | 'complete'
 export type Collectible = {
   id: string
@@ -21,6 +22,7 @@ export type Germ = {
 export type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
 
 export type QuestWorld = {
+  missionId: MissionId
   started: boolean
   player: { x: number; y: number; direction: Direction; walkTime: number; invulnerable: number; damageFlash: number; collectFlash: number }
   keys: Set<Direction>

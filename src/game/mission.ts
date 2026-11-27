@@ -1,11 +1,11 @@
-import { HANDWASH_LESSON } from './education'
 import { emitParticles } from './effects'
-import { SINK } from './scene'
+import { getMission } from './scene'
 import type { Direction, QuestWorld } from './types'
 
 export function pressDirection(world: QuestWorld, direction: Direction) {
   if (!world.started || world.stage !== 'wash') return
-  const step = HANDWASH_LESSON[world.washStep]
+  const mission = getMission(world.missionId)
+  const step = mission.lesson[world.washStep]
   if (!step) return
   if (step.direction !== direction) {
     const labels = { up: '↑ up', down: '↓ down', left: '← left', right: '→ right' }
@@ -14,36 +14,38 @@ export function pressDirection(world: QuestWorld, direction: Direction) {
     return
   }
 
-  emitParticles(world, SINK.x + (Math.random() - 0.5) * 46, SINK.y - 4, ['#76c8e4', '#fff2cb', '#ffad9c'], 8)
+  const goal = mission.goal
+  emitParticles(world, goal.x + (Math.random() - 0.5) * 46, goal.y - 4, ['#76c8e4', '#fff2cb', '#ffad9c'], 8)
   world.washStep += 1
-  if (world.washStep >= HANDWASH_LESSON.length) {
+  if (world.washStep >= mission.lesson.length) {
     world.stage = 'complete'
     world.score += 250
     world.victoryTime = 0
-    world.message = 'Beautifully done! Clean hands help keep germs away.'
+    world.message = mission.celebration
     world.messageTime = 6
-    emitParticles(world, SINK.x, SINK.y - 12, ['#ffd166', '#ff8fa3', '#78cfb0', '#8cc8ee'], 46)
+    emitParticles(world, goal.x, goal.y - 12, ['#ffd166', '#ff8fa3', '#78cfb0', '#8cc8ee'], 46)
     return
   }
-  world.message = HANDWASH_LESSON[world.washStep].hint
+  world.message = mission.lesson[world.washStep].hint
   world.messageTime = 3.2
 }
 
-export function interactWithSink(world: QuestWorld) {
+export function interactWithGoal(world: QuestWorld) {
+  const mission = getMission(world.missionId)
   if (!world.started || world.stage !== 'collect') return
   if (world.items.some(item => !item.collected)) {
-    world.message = 'Kemi still needs all five supplies. Finish the kit first.'
+    world.message = 'Kemi still needs all five items. Finish collecting them first.'
     world.messageTime = 2.5
     return
   }
-  if (Math.hypot(world.player.x - SINK.x, world.player.y - SINK.y) > 82) {
-  world.message = 'Follow the arrow to the sink, then press E to begin handwashing.'
+  if (Math.hypot(world.player.x - mission.goal.x, world.player.y - mission.goal.y) > 82) {
+  world.message = `Follow the arrow to the ${mission.goalName}, then press E to begin.`
     world.messageTime = 2.5
     return
   }
   world.stage = 'wash'
   world.washStep = 0
-  world.message = HANDWASH_LESSON[0].hint
+  world.message = mission.lessonIntro
   world.messageTime = 5
   world.player.direction = 'up'
   world.keys.clear()

@@ -214,7 +214,22 @@
 /* Game-first composition: the scene fills the card and its HUD/controls sit
    over the artwork like the supplied reference screen. */
 .quest-game-card { border:3px solid #e7f7ff; border-radius:23px; background:#173d70; box-shadow:0 18px 50px #234a7028; }
-.quest-canvas-wrap { aspect-ratio:16/9; max-height:720px; min-height:440px; }
+.quest-mission-picker { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; margin:0 0 13px; }
+.quest-mission-card { display:flex; align-items:center; gap:12px; min-width:0; padding:10px 13px; border:2px solid #dfece1; border-radius:16px; text-align:left; color:#385873; background:linear-gradient(125deg,#fffefa,#f4fbf5); box-shadow:0 5px 14px #3356410b; transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+.quest-mission-card:not(:disabled):hover { transform:translateY(-2px); border-color:#91cbbc; box-shadow:0 8px 20px #33564118; }
+.quest-mission-card.is-selected { border-color:#38aeca; background:linear-gradient(125deg,#f4ffff,#e8f7ff); box-shadow:inset 0 0 0 1px #38aeca,0 7px 18px #328ca51c; }
+.quest-mission-card:disabled { cursor:not-allowed; opacity:.64; filter:saturate(.65); }
+.quest-mission-art { position:relative; display:grid; flex:none; width:53px; height:53px; place-items:center; overflow:hidden; border:2px solid #fff; border-radius:15px; color:#fff; background:linear-gradient(145deg,#f48a78,#db5f7c); box-shadow:0 3px 8px #804a3b24; }
+.quest-mission-art i { position:absolute; top:1px; right:5px; color:#fff1a7; font-size:14px; font-style:normal; }
+.quest-mission-art b { font-size:25px; filter:drop-shadow(0 2px 2px #624c3655); }
+.mission-art-rainbow-snack { background:linear-gradient(145deg,#76d5dd,#56b76a 55%,#ffd05a); }
+.quest-mission-copy { display:grid; min-width:0; gap:3px; }
+.quest-mission-copy small { color:#729282; font-size:8px; font-weight:850; letter-spacing:.8px; }
+.quest-mission-copy b { color:#244d70; font-size:12px; }
+.quest-mission-copy em { overflow:hidden; color:#7c8b89; font-size:9px; font-style:normal; text-overflow:ellipsis; white-space:nowrap; }
+.quest-mission-state { flex:none; margin-left:auto; padding:5px 7px; border-radius:999px; color:#fff; background:#389f9d; font-size:8px; font-weight:900; letter-spacing:.6px; }
+.quest-mission-card:disabled .quest-mission-state { color:#6f7371; background:#e5e8df; }
+.quest-canvas-wrap { aspect-ratio:16/9; max-height:760px; min-height:440px; }
 .quest-canvas { position:absolute; inset:0; }
 .quest-game-hud { position:absolute; z-index:2; inset:12px 14px auto; min-height:66px; display:flex; gap:14px; padding:8px 12px; border:2px solid #8edbff; border-radius:18px; color:#fff; background:linear-gradient(100deg,#123e78f2,#152d65ee); box-shadow:0 5px 0 #122d59a6,0 8px 22px #122e5650; }
 .quest-hud-title { min-width:210px; }
@@ -242,11 +257,21 @@
 .quest-mobile-pad .pad-run span { transform:rotate(35deg); }
 .quest-mobile-pad .pad-run.is-running { background:#e99a35; box-shadow:0 0 24px #ffdf75; }
 .quest-mobile-interact { position:absolute; z-index:3; right:22px; bottom:110px; display:inline-flex; padding:12px 16px; border:2px solid #fff4bc; border-radius:999px; background:#318dca; box-shadow:0 5px 0 #175c92; }
+.quest-goal-interact { position:absolute; z-index:3; right:22px; bottom:104px; display:inline-flex; align-items:center; gap:9px; min-height:47px; padding:8px 15px; border:2px solid #FFF3A8; border-radius:999px; color:#fff; background:linear-gradient(110deg,#1889C8,#3477D1); box-shadow:0 4px 0 #17558F,0 8px 24px #183f6544; font-size:12px; font-weight:850; animation:quest-goal-arrive .22s ease-out both; }
+.quest-goal-interact:hover { transform:translateY(-2px); box-shadow:0 6px 0 #17558F,0 10px 27px #183f6555; }
+.quest-goal-key { display:grid; width:27px; height:27px; place-items:center; border:1px solid #d9f2ff; border-bottom-width:3px; border-radius:8px; color:#1f5a8f; background:#fff; font-size:12px; font-weight:950; }
+@keyframes quest-goal-arrive { from { opacity:0; transform:translateY(7px) scale(.96) } to { opacity:1; transform:translateY(0) scale(1) } }
 .quest-world-message { bottom:20px; font-size:13px; box-shadow:0 5px 0 #bfa76a44,0 10px 25px #24384835; }
 .quest-controls-row { min-height:43px; padding:7px 13px; border:0; background:#f7fbff; }
 .quest-controls-row .quest-mobile-pad { display:none; }
 .quest-wash-hud { margin-left:auto; }
 @media (max-width:760px) {
+  .quest-mission-picker { gap:7px; }
+  .quest-mission-card { gap:8px; padding:8px; }
+  .quest-mission-art { width:43px; height:43px; border-radius:12px; }
+  .quest-mission-copy b { font-size:10px; }
+  .quest-mission-copy em { display:none; }
+  .quest-mission-state { padding:4px 5px; font-size:7px; }
   .quest-canvas-wrap { min-height:390px; aspect-ratio:1.35; }
   .quest-game-hud { inset:9px 9px auto; min-height:55px; gap:6px; padding:6px 8px; }
   .quest-hud-mark { width:38px; height:38px; }
@@ -260,6 +285,7 @@
   .quest-mobile-pad .pad-run { width:60px; height:60px; font-size:30px; }
   .quest-mobile-pad button { border-width:1px; }
   .quest-mobile-interact { right:10px; bottom:84px; }
+  .quest-goal-interact { right:10px; bottom:83px; min-height:41px; gap:6px; padding:6px 10px; font-size:10px; }
 }
 @media (max-width:520px) {
   .quest-canvas-wrap { min-height:350px; aspect-ratio:1.18; }
@@ -276,4 +302,40 @@
   .quest-pause-button { width:31px; height:31px; }
   .quest-mobile-pad { left:5px; bottom:7px; grid-template-columns:repeat(3,34px) 4px 48px; grid-template-rows:repeat(3,32px); }
   .quest-mobile-pad .pad-run { width:51px; height:51px; font-size:26px; }
+}
+
+/* Compact the play HUD so Kemi and the collectibles stay the focus. */
+.quest-game-hud { min-height:56px; gap:9px; padding:6px 10px; }
+.quest-hud-title { min-width:185px; gap:7px; }
+.quest-hud-mark { width:38px; height:38px; }
+.quest-hud-mark img { width:34px; height:34px; }
+.quest-item-chip { width:34px; height:34px; border-width:1px; box-shadow:inset 0 0 0 1px #132f6240; }
+.quest-item-chip { opacity:.95; filter:none; background:#f7fbff; }
+.quest-item-chip img { width:24px; height:24px; filter:saturate(1.2) contrast(1.06); }
+.quest-item-chip.is-collected { transform:translateY(-1px); }
+.quest-hearts { padding:5px 8px; }
+.quest-hearts svg { width:18px; height:18px; }
+.quest-score { display:flex; padding:6px 8px; border-radius:999px; color:#fff4c9; background:#263a7b; font-size:10px; }
+.quest-pause-button { width:38px; height:38px; border-radius:12px; }
+.quest-mobile-pad { grid-template-columns:repeat(3,46px) 6px 62px; grid-template-rows:repeat(3,43px); gap:3px; }
+.quest-mobile-pad .pad-run { width:58px; height:58px; border-width:2px; font-size:27px; }
+@media (max-width:760px) {
+  .quest-game-hud { min-height:50px; gap:5px; padding:5px 7px; }
+  .quest-hud-mark { width:32px; height:32px; }
+  .quest-hud-mark img { width:28px; height:28px; }
+  .quest-item-chip { width:30px; height:30px; }
+  .quest-item-chip img { width:21px; height:21px; }
+  .quest-hearts svg { width:15px; height:15px; }
+  .quest-pause-button { width:33px; height:33px; }
+  .quest-mobile-pad { grid-template-columns:repeat(3,38px) 5px 53px; grid-template-rows:repeat(3,36px); }
+  .quest-mobile-pad .pad-run { width:50px; height:50px; font-size:23px; }
+}
+@media (max-width:520px) {
+  .quest-game-hud { min-height:0; }
+  .quest-item-chip { width:26px; height:26px; }
+  .quest-item-chip img { width:18px; height:18px; }
+  .quest-hearts { padding:4px 5px; }
+  .quest-pause-button { width:29px; height:29px; }
+  .quest-mobile-pad { grid-template-columns:repeat(3,33px) 4px 46px; grid-template-rows:repeat(3,31px); }
+  .quest-mobile-pad .pad-run { width:44px; height:44px; font-size:21px; }
 }

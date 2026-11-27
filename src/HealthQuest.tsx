@@ -1,15 +1,12 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
 import { ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Heart, Pause, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react'
-import { QUEST_ITEM_ASSETS } from './game/assets'
-import { HANDWASH_EXPLANATION, HANDWASH_LESSON, QUEST_SCRIPT } from './game/education'
 import type { Direction, QuestSnapshot, QuestWorld } from './game/types'
-import { interactWithSink, pressDirection } from './game/mission'
-import { createWorld } from './game/scene'
+import { interactWithGoal, pressDirection } from './game/mission'
+import { createWorld, getMission, MISSIONS, type MissionId } from './game/scene'
 import { snapshot } from './game/world'
 import { createQuestPhaserGame, type PhaserQuestScene } from './game/PhaserQuestScene'
 import './healthQuest.css'
 
-const ITEM_IDS = ['soap', 'towel', 'brush', 'wash', 'sanitizer'] as const
 type Progress = { xp: number; cleanHandsBadge: boolean; nextMissionUnlocked: boolean }
 const PROGRESS_KEY = 'peercare-health-quest-progress-v1'
 
@@ -23,7 +20,8 @@ function readProgress(): Progress {
 export default function HealthQuest({ back }: { back: () => void }) {
   const gameMountRef = useRef<HTMLDivElement>(null)
   const phaserSceneRef = useRef<PhaserQuestScene | null>(null)
-  const worldRef = useRef<QuestWorld>(createWorld())
+  const [selectedMission, setSelectedMission] = useState<MissionId>('clean-hands')
+  const worldRef = useRef<QuestWorld>(createWorld('clean-hands'))
   const touchDirectionsRef = useRef(new Map<number, Direction>())
   const pausedRef = useRef(false)
   const rewardAppliedRef = useRef(false)
@@ -47,9 +45,11 @@ export default function HealthQuest({ back }: { back: () => void }) {
   useEffect(() => {
     const parent = gameMountRef.current
     if (!parent) return
+    worldRef.current = createWorld(selectedMission)
+    setGame(snapshot(worldRef.current))
     const phaserGame = createQuestPhaserGame(parent, worldRef, pausedRef, world => setGame(snapshot(world)), scene => { phaserSceneRef.current = scene })
     return () => { phaserSceneRef.current = null; phaserGame.destroy(true) }
-  }, [])
+  }, [selectedMission])
 
   useEffect(() => {
     const releaseKeys = () => {
@@ -65,17 +65,20 @@ export default function HealthQuest({ back }: { back: () => void }) {
     if (game.complete && !rewardAppliedRef.current) {
       rewardAppliedRef.current = true
       setProgress(current => {
-        const updated = { xp: current.xp + 150, cleanHandsBadge: true, nextMissionUnlocked: true }
+        const updated = { xp: current.xp + 150, cleanHandsBadge: current.cleanHandsBadge || selectedMission === 'clean-hands', nextMissionUnlocked: current.nextMissionUnlocked || selectedMission === 'clean-hands' }
         localStorage.setItem(PROGRESS_KEY, JSON.stringify(updated))
         return updated
       })
     }
-  }, [game.complete])
+  }, [game.complete, selectedMission])
 
   const sendDirection = useCallback((direction: Direction) => {
     if (pausedRef.current) return
     const world = worldRef.current
-    if (world.stage === 'wash') pressDirection(world, direction)
+    if (world.stage === 'wash') {
+      if (phaserSceneRef.current) phaserSceneRef.current.direction(direction)
+      else pressDirection(world, direction)
+    }
     else world.keys.add(direction)
   }, [])
 
@@ -94,7 +97,7 @@ export default function HealthQuest({ back }: { back: () => void }) {
     if (event.key === ' ' || event.key === 'Shift') setRunning(true)
     if (event.key === 'e' || event.key === 'E') {
       if (phaserSceneRef.current) phaserSceneRef.current.interact()
-      else interactWithSink(worldRef.current)
+      else interactWithGoal(worldRef.current)
     }
   }
 
@@ -128,7 +131,7 @@ export default function HealthQuest({ back }: { back: () => void }) {
   }
 
   const restart = () => {
-    worldRef.current = createWorld()
+    worldRef.current = createWorld(selectedMission)
     phaserSceneRef.current?.resetMissionVisuals()
     rewardAppliedRef.current = false
     setGame(snapshot(worldRef.current))
@@ -140,14 +143,30 @@ export default function HealthQuest({ back }: { back: () => void }) {
     if (phaserSceneRef.current) phaserSceneRef.current.startMission()
     else {
       worldRef.current.started = true
-      worldRef.current.message = QUEST_SCRIPT.start
+      worldRef.current.message = getMission(selectedMission).start
       worldRef.current.messageTime = 4
       setGame(snapshot(worldRef.current))
     }
   }
 
-  const washStep = HANDWASH_LESSON[game.washStep]
+  const switchMission = (missionId: MissionId) => {
+    worldRef.current = createWorld(missionId)
+    setGame(snapshot(worldRef.current))
+    rewardAppliedRef.current = false
+    setSelectedMission(missionId)
+    changePaused(false)
+  }
+
+  const useGoal = () => {
+    if (phaserSceneRef.current) phaserSceneRef.current.interact()
+    else interactWithGoal(worldRef.current)
+    setGame(snapshot(worldRef.current))
+  }
+
+  const mission = getMission(selectedMission)
+  const washStep = mission.lesson[game.washStep]
   const collected = new Set(worldRef.current.items.filter(item => item.collected).map(item => item.id))
+  const missionOptions = Object.values(MISSIONS)
 
   return <section className="quest-page" aria-label="PeerCare Health Quest">
     <div className="quest-page-inner">
@@ -158,23 +177,34 @@ export default function HealthQuest({ back }: { back: () => void }) {
 
       <section className="quest-intro-row">
         <div className="quest-brand-mark" aria-hidden="true"><img src="/game-assets/quest-logo.svg" alt=""/></div>
-        <div className="quest-title-copy"><span className="quest-eyebrow">PEERCARE HEALTH QUEST</span><h1>Clean Hands Challenge</h1><p>Help Kemi gather her hygiene kit and learn the steps to clean hands.</p></div>
-        <div className="quest-level-pill"><span className="quest-level-dot"/> LEVEL 1 <b>·</b> BATHROOM</div>
+        <div className="quest-title-copy"><span className="quest-eyebrow">PEERCARE HEALTH QUEST</span><h1>{mission.title}</h1><p>{mission.opening}</p></div>
+        <div className="quest-level-pill"><span className="quest-level-dot"/> LEVEL {selectedMission === 'clean-hands' ? '1' : '2'} <b>·</b> {mission.location}</div>
       </section>
 
-      <div className="quest-objective"><span className="quest-objective-icon"><Sparkles size={17}/></span><span><b>YOUR MISSION</b><small>Collect five hygiene supplies and reach the sink.</small></span><span className="quest-counter">{game.collected}<i>/</i>5 <small>SUPPLIES</small></span></div>
+      <section className="quest-mission-picker" aria-label="Choose a mission">
+        {missionOptions.map((option, index) => {
+          const locked = option.id === 'rainbow-snack' && !progress.nextMissionUnlocked
+          return <button key={option.id} className={`quest-mission-card ${selectedMission === option.id ? 'is-selected' : ''}`} disabled={locked} aria-pressed={selectedMission === option.id} onClick={() => switchMission(option.id)}>
+            <span className={`quest-mission-art mission-art-${option.id}`}><i>{index === 0 ? '\u00e2\u0153\u00a6' : '\u00e2\u0153\u00bf'}</i><b>{index === 0 ? '\u00e2\u0153\u2039' : '\u00f0\u0178\u008d\u017d'}</b></span>
+            <span className="quest-mission-copy"><small>{locked ? 'LOCKED - COMPLETE LEVEL 1' : `LEVEL 0${index + 1} - ${option.location}`}</small><b>{option.title}</b><em>{option.objective}</em></span>
+            <span className="quest-mission-state">{locked ? '\u00f0\u0178\u201d\u2019' : selectedMission === option.id ? 'PLAYING' : 'PLAY'}</span>
+          </button>
+        })}
+      </section>
 
-      <section className="quest-game-card" aria-label="Playable bathroom adventure">
+      <div className="quest-objective"><span className="quest-objective-icon"><Sparkles size={17}/></span><span><b>YOUR MISSION</b><small>{mission.objective}</small></span><span className="quest-counter">{game.collected}<i>/</i>{mission.items.length} <small>ITEMS</small></span></div>
+
+      <section className="quest-game-card" aria-label={`Playable ${mission.location.toLowerCase()} adventure`}>
         <div className="quest-canvas-wrap">
           <div className="quest-game-hud">
-          <div className="quest-hud-title"><span className="quest-hud-mark"><img src="/game-assets/quest-logo.svg" alt=""/></span><span><b>PeerCare Health Quest</b><small>Clean Hands Challenge</small></span></div>
-          <div className="quest-hud-collected" aria-label={`${game.collected} of 5 supplies collected`}>
-            {ITEM_IDS.map(id => <span className={`quest-item-chip ${collected.has(id) ? 'is-collected' : ''}`} key={id} title={{ soap: 'Soap', towel: 'Clean towel', brush: 'Rose soap', wash: 'Hand wash', sanitizer: 'Hygiene bottle' }[id]}><img src={`/game-assets/${QUEST_ITEM_ASSETS[id]}`} alt=""/>{collected.has(id) && <i><Check size={10}/></i>}</span>)}
+          <div className="quest-hud-title"><span className="quest-hud-mark"><img src="/game-assets/quest-logo.svg" alt=""/></span><span><b>PeerCare Health Quest</b><small>{mission.title}</small></span></div>
+          <div className="quest-hud-collected" aria-label={`${game.collected} of ${mission.items.length} items collected`}>
+            {mission.items.map(item => <span className={`quest-item-chip ${collected.has(item.id) ? 'is-collected' : ''}`} key={item.id} title={item.label}><img src={`/game-assets/${item.asset}`} alt=""/>{collected.has(item.id) && <i><Check size={10}/></i>}</span>)}
           </div>
           <div className="quest-hud-stats"><span className="quest-hearts" aria-label={`${game.health} hearts remaining`}>{[0, 1, 2].map(index => <Heart key={index} size={17} fill={index < game.health ? 'currentColor' : 'none'} className={index < game.health ? 'heart-active' : 'heart-empty'}/>)}</span><span className="quest-score"><Sparkles size={14}/>{game.score}</span><button className="quest-pause-button" onClick={() => changePaused(!paused)} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? <Play size={16} fill="currentColor"/> : <Pause size={16} fill="currentColor"/>}</button></div>
           </div>
-          <div ref={gameMountRef} className="quest-canvas quest-phaser-root" role="img" aria-label="Kemi moves through an animated bathroom. Use the arrow keys or WASD to move, Shift to run, and E near the sink to begin handwashing." />
-          {!game.started && <div className="quest-intro-scrim"><div className="quest-intro-card" role="dialog" aria-modal="true" aria-labelledby="quest-intro-title"><img className="quest-intro-kemi" src="/game-assets/girl-run.png" alt="Kemi, ready to run"/><span className="quest-eyebrow">KEMI NEEDS YOUR HELP</span><h2 id="quest-intro-title">The germs are back!</h2><p>{QUEST_SCRIPT.opening}</p><ol><li><b>Find five supplies</b><span>Fill Kemi’s hygiene kit.</span></li><li><b>Dodge the purple germs</b><span>Keep all three hearts.</span></li><li><b>Follow the arrow to the sink</b><span>Press E, then finish seven wash steps.</span></li></ol><button className="quest-primary-button" onClick={startMission}><Play size={16} fill="currentColor"/> Start the mission</button></div></div>}
+          <div ref={gameMountRef} className="quest-canvas quest-phaser-root" role="img" aria-label={`Kemi explores the ${mission.location.toLowerCase()}. Use the arrow keys or WASD to move, Shift to run, and E at the goal.`} />
+          {!game.started && <div className="quest-intro-scrim"><div className="quest-intro-card" role="dialog" aria-modal="true" aria-labelledby="quest-intro-title"><img className="quest-intro-kemi" src="/game-assets/kemi-walk-0.svg" alt="Kemi, ready to run"/><span className="quest-eyebrow">KEMI NEEDS YOUR HELP</span><h2 id="quest-intro-title">{mission.title}</h2><p>{mission.opening}</p><ol><li><b>Collect five items</b><span>{mission.objective}</span></li><li><b>Dodge the {mission.hazardName}</b><span>Keep all three hearts.</span></li><li><b>Follow the arrow to the {mission.goalName}</b><span>Press E, then complete seven steps.</span></li></ol><button className="quest-primary-button" onClick={startMission}><Play size={16} fill="currentColor"/> Start the mission</button></div></div>}
           <div className="quest-mobile-pad" aria-label="Touch movement controls">
             <button className="pad-up" aria-label="Move up" onPointerDown={e => touchStart(e, 'up')} onPointerUp={e => touchEnd(e, 'up')} onPointerCancel={e => touchEnd(e, 'up')}><ChevronUp size={24}/></button>
             <button className="pad-left" aria-label="Move left" onPointerDown={e => touchStart(e, 'left')} onPointerUp={e => touchEnd(e, 'left')} onPointerCancel={e => touchEnd(e, 'left')}><ChevronLeft size={24}/></button>
@@ -183,19 +213,19 @@ export default function HealthQuest({ back }: { back: () => void }) {
             <button className="pad-down" aria-label="Move down" onPointerDown={e => touchStart(e, 'down')} onPointerUp={e => touchEnd(e, 'down')} onPointerCancel={e => touchEnd(e, 'down')}><ChevronDown size={24}/></button>
             <button className={`pad-run ${running ? 'is-running' : ''}`} aria-label={running ? 'Stop running' : 'Run'} onPointerDown={e => { e.preventDefault(); setRunning(true) }} onPointerUp={e => { e.preventDefault(); setRunning(false) }} onPointerCancel={() => setRunning(false)}><span>➤</span></button>
           </div>
-          {game.stage === 'collect' && game.collected === 5 && <button className="quest-mobile-interact" onClick={() => interactWithSink(worldRef.current)}>Start handwashing <ArrowRight size={16}/></button>}
+          {game.started && game.stage === 'collect' && game.collected === mission.items.length && <button className="quest-goal-interact" onClick={useGoal}><span className="quest-goal-key">E</span>{selectedMission === 'clean-hands' ? 'Start handwashing' : 'Build your picnic snack'}<ArrowRight size={16}/></button>}
           {game.started && game.messageTime !== 0 && game.message && <div className={`quest-world-message ${game.stage === 'complete' ? 'message-success' : ''}`} role="status"><span>{game.stage === 'complete' ? <Sparkles size={16}/> : <span className="quest-message-dot"/>}</span>{game.message}</div>}
           {paused && <div className="quest-pause-scrim"><div className="quest-pause-card"><span className="quest-modal-icon"><Pause size={22}/></span><span className="quest-eyebrow">TAKE A BREATHER</span><h2>Adventure paused</h2><p>Your supplies and progress are right where you left them.</p><button className="quest-primary-button" onClick={() => changePaused(false)}><Play size={16} fill="currentColor"/> Keep playing</button></div></div>}
-          {game.complete && <div className="quest-win-scrim"><div className="quest-win-card" role="dialog" aria-modal="true" aria-labelledby="quest-win-title"><div className="quest-win-art"><span className="quest-win-rays"><Sparkles size={30}/></span><span className="quest-win-trophy"><Trophy size={42}/></span><span className="quest-win-check"><Check size={17}/></span></div><span className="quest-eyebrow">MISSION COMPLETE</span><h2 id="quest-win-title">Clean hands, big win!</h2><p>You gathered your kit and finished every handwashing step. That’s a brilliant healthy habit.</p><div className="quest-education"><b>Why it matters</b><span>{HANDWASH_EXPLANATION}</span></div><div className="quest-reward-row"><span><Sparkles size={18}/><b>+150 XP</b><small>Experience earned</small></span><span><BadgeCheck size={20}/><b>Clean Hands</b><small>Badge awarded</small></span></div><div className="quest-unlocked"><span className="quest-unlocked-check"><Check size={14}/></span><span><b>Next mission unlocked</b><small>Healthy Habits Trail</small></span><ArrowRight size={17}/></div><button className="quest-primary-button" onClick={restart}><RotateCcw size={16}/> Play again</button><button className="quest-secondary-button" onClick={back}>Return to PeerCare</button></div></div>}
+          {game.complete && <div className="quest-win-scrim"><div className="quest-win-card" role="dialog" aria-modal="true" aria-labelledby="quest-win-title"><div className="quest-win-art"><span className="quest-win-rays"><Sparkles size={30}/></span><span className="quest-win-trophy"><Trophy size={42}/></span><span className="quest-win-check"><Check size={17}/></span></div><span className="quest-eyebrow">MISSION COMPLETE</span><h2 id="quest-win-title">{selectedMission === 'clean-hands' ? 'Clean hands, big win!' : 'Picnic packed, big win!'}</h2><p>{mission.celebration}</p><div className="quest-education"><b>Why it matters</b><span>{mission.lessonWhy}</span></div><div className="quest-reward-row"><span><Sparkles size={18}/><b>+150 XP</b><small>Experience earned</small></span><span><BadgeCheck size={20}/><b>{mission.title}</b><small>Mission badge</small></span></div>{selectedMission === 'clean-hands' && <div className="quest-unlocked"><span className="quest-unlocked-check"><Check size={14}/></span><span><b>Next mission unlocked</b><small>Rainbow Picnic Dash</small></span><ArrowRight size={17}/></div>}<button className="quest-primary-button" onClick={restart}><RotateCcw size={16}/> Play again</button><button className="quest-secondary-button" onClick={() => switchMission(selectedMission === 'clean-hands' ? 'rainbow-snack' : 'clean-hands')}>{selectedMission === 'clean-hands' ? 'Play Rainbow Picnic Dash' : 'Choose another mission'}</button><button className="quest-secondary-button" onClick={back}>Return to PeerCare</button></div></div>}
         </div>
 
         <div className="quest-controls-row">
-          <div className="quest-control-hint"><span className="quest-control-key">W A S D</span><span className="quest-control-key">↑ ↓ ← →</span><small>Move around</small><span className="quest-control-divider"/><span className="quest-control-key">SHIFT</span><small>Run</small>{game.stage === 'collect' && <><span className="quest-control-divider"/><span className="quest-control-key">E</span><small>Use sink</small></>}</div>
+          <div className="quest-control-hint"><span className="quest-control-key">W A S D</span><span className="quest-control-key">↑ ↓ ← →</span><small>Move around</small><span className="quest-control-divider"/><span className="quest-control-key">SHIFT</span><small>Run</small>{game.stage === 'collect' && <><span className="quest-control-divider"/><span className="quest-control-key">E</span><small>Use {mission.goalName}</small></>}</div>
           {game.stage === 'wash' && <div className="quest-wash-hud"><span className="quest-wash-step">{String(game.washStep + 1).padStart(2, '0')} <i>/ 07</i></span><span className="quest-wash-copy"><b>{washStep?.name || 'All clean!'}</b><small>Press the matching arrow to continue</small></span></div>}
         </div>
       </section>
 
-      <footer className="quest-help-row"><span><i className="quest-sink-pulse"/>The sink glows when you’re ready for your handwashing mission.</span><span>For play and learning · Not medical advice</span></footer>
+      <footer className="quest-help-row"><span><i className="quest-sink-pulse"/>Collect every item, then follow the glowing arrow to your goal.</span><span>For play and learning · Not medical advice</span></footer>
     </div>
   </section>
 }

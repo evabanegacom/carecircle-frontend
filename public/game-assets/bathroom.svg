@@ -1,33 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600">
- <defs>
-  <linearGradient id="leftWall" x2="0" y2="1"><stop stop-color="#f7b5a2"/><stop offset="1" stop-color="#f4c0a0"/></linearGradient>
-  <linearGradient id="blueWall" x2="0" y2="1"><stop stop-color="#82c6ec"/><stop offset="1" stop-color="#54a9dc"/></linearGradient>
-  <linearGradient id="rightWall" x2="0" y2="1"><stop stop-color="#f5bbce"/><stop offset="1" stop-color="#f6c6cf"/></linearGradient>
-  <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#ffe0b5"/><stop offset="1" stop-color="#f6c89d"/></linearGradient>
-  <linearGradient id="blueWood" x2="0" y2="1"><stop stop-color="#479ddd"/><stop offset="1" stop-color="#287bc2"/></linearGradient>
-  <linearGradient id="mirror" x2="1" y2="1"><stop stop-color="#d8f6fb"/><stop offset=".55" stop-color="#82c9e4"/><stop offset="1" stop-color="#d9f3ee"/></linearGradient>
-  <pattern id="blueTiles" width="54" height="48" patternUnits="userSpaceOnUse"><path d="M0 0h54v48H0z" fill="none" stroke="#fff8" stroke-width="3"/><path d="M5 5h44v38H5z" fill="#d7f4fa16"/></pattern>
-  <pattern id="floorTiles" width="120" height="92" patternUnits="userSpaceOnUse"><image href="/game-assets/floor-tile.png" width="120" height="92" preserveAspectRatio="none"/></pattern>
-  <filter id="shadow" x="-25%" y="-25%" width="150%" height="170%"><feDropShadow dx="0" dy="7" stdDeviation="6" flood-color="#60466055"/></filter>
- </defs>
- <!-- Coral side walls, a bright blue tiled sink wall and a peach tiled floor. -->
- <path fill="url(#leftWall)" d="M0 0h250v233H0z"/><path fill="url(#blueWall)" d="M250 0h468v233H250z"/><path fill="url(#blueTiles)" d="M250 0h468v233H250z"/><path fill="url(#rightWall)" d="M718 0h242v233H718z"/>
- <path d="M0 224h960v16H0z" fill="#e89b88"/><path d="M0 224h960v5H0z" fill="#ffe2c9"/>
- <path fill="url(#floor)" d="M0 240h960v360H0z"/><path fill="url(#floorTiles)" d="M0 240h960v360H0z"/>
- <!-- Large framed mirror with a glossy cool-blue reflection. -->
- <g filter="url(#shadow)"><rect x="343" y="20" width="276" height="145" rx="20" fill="#e8b29b" stroke="#4c75a1" stroke-width="8"/><rect x="355" y="31" width="252" height="123" rx="13" fill="url(#mirror)" stroke="#f8ffff" stroke-width="5"/><path d="M372 119q47-64 91 0m28-67 91 85" fill="none" stroke="#fff9" stroke-width="8" stroke-linecap="round"/><circle cx="476" cy="88" r="28" fill="#fff5"/></g>
- <!-- Blue vanity behind the separately rendered, interactive basin. -->
- <g filter="url(#shadow)" stroke="#225e9e" stroke-linejoin="round"><path d="M303 163h354v78H303z" fill="url(#blueWood)" stroke-width="6"/><path d="M316 171h328v62H316z" fill="#54a9e1" stroke="#9bdbf2" stroke-width="3"/><path d="M326 179h111v47H326zm124 0h101v47H450z" fill="#3b94d1" stroke="#287bc2" stroke-width="3"/><path d="M332 190h35m96 0h-1m19 0h33" stroke="#bcecff" stroke-width="4" stroke-linecap="round"/><path d="M323 241v12m307-12v12" stroke="#5d6682" stroke-width="8" stroke-linecap="round"/></g>
- <!-- Towel hook and folded towels on the left wall. -->
- <g filter="url(#shadow)"><path d="M69 100v48" stroke="#92685a" stroke-width="8" stroke-linecap="round"/><path d="M49 143q20-7 41 0v59q-20 13-41 0z" fill="#ffede0" stroke="#e5a689" stroke-width="4"/><path d="M53 155h33m-33 31h33" stroke="#f0b6a0" stroke-width="4"/><rect x="123" y="128" width="78" height="15" rx="7" fill="#ab714d"/><path d="M128 104h31v24h-31zm38-10h28v34h-28z" fill="#fff0ce" stroke="#a87259" stroke-width="4"/><path d="M131 114h24m17-9h19" stroke="#ed9b8c" stroke-width="4"/></g>
- <!-- Cheerful wall print and bath bottle shelf. -->
- <g filter="url(#shadow)" transform="translate(765 25)"><rect width="151" height="180" rx="15" fill="#fff4e8" stroke="#d88983" stroke-width="7"/><rect x="12" y="12" width="127" height="156" rx="9" fill="#fff9ee"/><path d="M74 37v47" stroke="#e98ca1" stroke-width="5"/><path d="M47 60q27-35 54 0l-3 27H50z" fill="#64b2df"/><path d="M53 103q20-13 42 0" fill="none" stroke="#56a28a" stroke-width="6" stroke-linecap="round"/><path d="M75 118c-21-22-41 0 0 31 41-31 21-53 0-31z" fill="#f18c96"/></g>
- <!-- Lower wooden hygiene shelf with supplies baked into the room scenery. -->
- <g filter="url(#shadow)" transform="translate(25 278)" stroke="#8f553e" stroke-linejoin="round"><path d="M0 26h179v153H0z" fill="#a65e39" stroke-width="5"/><path d="M9 38h161v44H9z" fill="#e5a361" stroke-width="3"/><path d="M9 94h161v72H9z" fill="#d79050" stroke-width="3"/><path d="M-8 78h195v14H-8zm0 89h195v14H-8z" fill="#f3bd74" stroke-width="4"/><path d="M19 58V31q0-9 10-9h16q10 0 10 9v27z" fill="#4aa7df" stroke-width="3"/><path d="M25 44h24v20H25z" fill="#e5f7fb" stroke="none"/><path d="M60 60V36q0-8 8-8h15q8 0 8 8v24z" fill="#e98da5" stroke-width="3"/><path d="M64 47h23v15H64z" fill="#fff0da" stroke="none"/><path d="M111 71V43q0-9 9-9h17q9 0 9 9v28z" fill="#f0c04d" stroke-width="3"/><path d="M115 53h28v12h-28z" fill="#f8f1d4" stroke="none"/></g>
- <!-- Leafy plants beside the vanity and at the room edges. -->
- <g transform="translate(675 112)" filter="url(#shadow)"><path d="M39 58C4 28 25 6 44 34 43-1 75 2 63 35 93 10 111 34 75 53 107 54 102 81 69 72 50 93 28 82 39 58z" fill="#36a46b" stroke="#267a51" stroke-width="4"/><path d="m55 78-9-38m12 38 25-30m-25 32 32-9" fill="none" stroke="#a3dd77" stroke-width="4" stroke-linecap="round"/><path d="M27 82h60l-8 49H35z" fill="#e28b65" stroke="#a45650" stroke-width="4"/><path d="M24 82h66" stroke="#ffd9a6" stroke-width="7" stroke-linecap="round"/></g>
- <g transform="translate(830 250)" filter="url(#shadow)"><path d="M48 90C2 59 23 9 48 42 51 1 86 3 69 47c36-35 56-3 20 27 41-8 42 24 2 31z" fill="#389663" stroke="#277751" stroke-width="4"/><path d="M52 96 39 46m18 52 29-42m-29 44 39-16" stroke="#a6dc7e" stroke-width="5" stroke-linecap="round"/><path d="M30 98h70l-9 65H39z" fill="#e58d73" stroke="#aa5d50" stroke-width="5"/><path d="M28 98h74" stroke="#ffe0b5" stroke-width="8" stroke-linecap="round"/></g>
- <!-- A bright bath mat accents the lower floor. -->
- <g transform="translate(330 486)" opacity=".94"><path d="M0 17q136-27 280 0v70q-144 27-280 0z" fill="#79bf65" stroke="#4b9754" stroke-width="6"/><path d="M13 28q123-21 254 0v46q-131 22-254 0z" fill="#92d67a" stroke="#caefaf" stroke-width="3"/><path d="M28 39h224" stroke="#d8f4ba" stroke-width="3" stroke-dasharray="5 9"/></g>
- <path d="M0 590h960" stroke="#458db2" stroke-width="20"/><path d="M0 582h960" stroke="#d2f0eb" stroke-width="5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" fill="none">
+  <defs>
+    <linearGradient id="leftWall" x2="0" y2="1"><stop stop-color="#F8B6A7"/><stop offset="1" stop-color="#F4A38F"/></linearGradient>
+    <linearGradient id="tileWall" x2="0" y2="1"><stop stop-color="#75C8EE"/><stop offset="1" stop-color="#428FCB"/></linearGradient>
+    <linearGradient id="rightWall" x2="0" y2="1"><stop stop-color="#F6B8D0"/><stop offset="1" stop-color="#E995B6"/></linearGradient>
+    <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#FFD9A6"/><stop offset="1" stop-color="#F5B77D"/></linearGradient>
+    <linearGradient id="blueCabinet" x2="0" y2="1"><stop stop-color="#55B5E7"/><stop offset="1" stop-color="#2477B9"/></linearGradient>
+    <linearGradient id="mirror" x2="0" y2="1"><stop stop-color="#B9F2F3"/><stop offset="1" stop-color="#76CDE5"/></linearGradient>
+    <linearGradient id="wood" x2="0" y2="1"><stop stop-color="#D99054"/><stop offset="1" stop-color="#B66A37"/></linearGradient>
+    <pattern id="wallTiles" width="76" height="54" patternUnits="userSpaceOnUse"><rect width="76" height="54" fill="url(#tileWall)"/><path d="M0 1H76M1 0V54" stroke="#B5E6F4" stroke-width="3" opacity=".75"/><path d="M5 5H72V49H5Z" stroke="#398BC2" stroke-width="1" opacity=".28"/></pattern>
+    <pattern id="floorTiles" width="118" height="88" patternUnits="userSpaceOnUse"><rect width="118" height="88" fill="url(#floor)"/><path d="M0 1H118M1 0V88" stroke="#E99E6E" stroke-width="3" opacity=".42"/><path d="M8 7H110V81H8Z" stroke="#FFE7BD" stroke-width="1.5" opacity=".35"/></pattern>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="softShadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur stdDeviation="2.4"/></filter>
+  </defs>
+
+  <!-- Bright bathroom walls and tiled floor -->
+  <path fill="url(#leftWall)" d="M0 0h256v207H0z"/>
+  <path fill="url(#wallTiles)" d="M256 0h426v207H256z"/>
+  <path fill="url(#rightWall)" d="M682 0h278v207H682z"/>
+  <path fill="#F6A68D" d="M0 198h960v12H0z"/><path fill="#FFE0B3" d="M0 198h960v4H0z"/>
+  <path fill="url(#floorTiles)" d="M0 210h960v330H0z"/>
+  <path d="M0 298h960M0 386h960M0 474h960" stroke="#E89668" stroke-width="3" opacity=".32"/>
+  <path d="M118 210 78 540M236 210 236 540M354 210 394 540M472 210 552 540M590 210 710 540M708 210 868 540M826 210 960 480" stroke="#E89668" stroke-width="3" opacity=".28"/>
+  <path fill="#3587C5" d="M0 524h960v16H0z"/><path fill="#73C5E7" d="M0 524h960v5H0z"/>
+
+  <!-- Wall mirror and framed highlights -->
+  <ellipse cx="477" cy="126" rx="121" ry="81" fill="#225D91" opacity=".22" filter="url(#shadow)"/>
+  <rect x="367" y="-30" width="220" height="150" rx="22" fill="#2E6695" stroke="#245A8E" stroke-width="7"/>
+  <rect x="377" y="-23" width="200" height="132" rx="17" fill="#F8F6E9" stroke="#FFFDF4" stroke-width="7"/>
+  <rect x="386" y="-17" width="182" height="116" rx="13" fill="url(#mirror)"/>
+  <path d="M414 8c25-24 54-23 80-1M537 8c-19-21-36-26-57-23" stroke="#F6FFFF" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <circle cx="478" cy="68" r="5" fill="#FFF" opacity=".55"/>
+
+  <!-- Pink hand towel -->
+  <path d="M284 86h53v9h-53z" fill="#CF5F7F"/><path d="M293 91h36v75q-18 11-36 0z" fill="#F05E88" stroke="#C84F72" stroke-width="4"/>
+  <path d="M299 101h24M299 151h24" stroke="#FFB6C6" stroke-width="4" opacity=".8"/>
+
+  <!-- Back vanity: countertop, drawers, basin and taps -->
+  <ellipse cx="481" cy="200" rx="211" ry="23" fill="#36557A" opacity=".22" filter="url(#softShadow)"/>
+  <rect x="344" y="151" width="274" height="66" rx="8" fill="url(#blueCabinet)" stroke="#205D98" stroke-width="5"/>
+  <path d="M350 181h262M435 181v35M527 181v35" stroke="#1C5A94" stroke-width="4"/>
+  <rect x="371" y="190" width="42" height="18" rx="6" fill="#3A8BC4" stroke="#78C8EA" stroke-width="3"/><rect x="548" y="190" width="42" height="18" rx="6" fill="#3A8BC4" stroke="#78C8EA" stroke-width="3"/>
+  <path d="M389 198h9M566 198h9" stroke="#D2F3FA" stroke-width="3" stroke-linecap="round"/>
+  <path d="M335 150h292l13 13H322z" fill="#FFF5E7" stroke="#D5C7C2" stroke-width="4"/>
+  <path d="M414 160c5 18 21 28 65 28s60-10 65-28" fill="#F9FFFF" stroke="#91C8E5" stroke-width="4"/>
+  <ellipse cx="479" cy="164" rx="17" ry="4" fill="#4D97C5"/>
+  <path d="M474 153v-20q0-8 9-8t9 8v7" stroke="#5E7597" stroke-width="5" stroke-linecap="round"/>
+  <path d="M503 147v-8q0-5 5-5t5 5v8" stroke="#7A8BA5" stroke-width="4" stroke-linecap="round"/>
+  <!-- small soap pump on vanity -->
+  <rect x="584" y="122" width="20" height="29" rx="6" fill="#37BEEB" stroke="#237CB6" stroke-width="3"/><path d="M590 121v-8h13l6 4" stroke="#315D8A" stroke-width="4" stroke-linecap="round"/>
+  <path d="M592 132h6" stroke="#BDF6FF" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Left hygiene station -->
+  <ellipse cx="91" cy="207" rx="94" ry="14" fill="#523D4B" opacity=".16" filter="url(#softShadow)"/>
+  <rect x="24" y="116" width="123" height="92" rx="7" fill="url(#wood)" stroke="#874B30" stroke-width="5"/>
+  <path d="M22 151h128M22 183h128" stroke="#8D5032" stroke-width="5"/>
+  <rect x="35" y="122" width="101" height="25" rx="4" fill="#EFB36D" stroke="#A45E36" stroke-width="3"/>
+  <rect x="39" y="157" width="94" height="21" rx="4" fill="#CE874B" stroke="#A45E36" stroke-width="3"/>
+  <rect x="16" y="202" width="142" height="12" rx="4" fill="#F4BD78" stroke="#874B30" stroke-width="4"/>
+  <!-- bottles -->
+  <g stroke="#3378A5" stroke-width="2.5"><path d="M41 110h18v35H41z" fill="#48BFE8"/><path d="M46 107v-7h8v7" fill="#4D8EC3"/><path d="M68 116h17v29H68z" fill="#F06E9B" stroke="#AE4C78"/><path d="M72 113v-6h8v6" fill="#6584B1"/><path d="M96 112h18v33H96z" fill="#F5BF48" stroke="#B58435"/><path d="M101 109v-6h8v6" fill="#6989B4"/></g>
+  <path d="M45 122h10M72 127h9M100 123h10" stroke="#E8FBFF" stroke-width="3" opacity=".8"/>
+
+  <!-- Right door and health poster -->
+  <rect x="660" y="17" width="114" height="183" rx="8" fill="#A95932" opacity=".28" filter="url(#softShadow)"/>
+  <rect x="650" y="8" width="120" height="191" rx="8" fill="#C9773C" stroke="#944B2E" stroke-width="6"/>
+  <rect x="660" y="18" width="100" height="171" rx="4" fill="#D88A48" stroke="#E7A35C" stroke-width="3"/>
+  <path d="M674 30h72v146h-72z" fill="#D58443" stroke="#B76536" stroke-width="3"/>
+  <circle cx="744" cy="111" r="5" fill="#F8CF77" stroke="#9C532E" stroke-width="2"/>
+  <rect x="794" y="24" width="139" height="171" rx="12" fill="#FFF7EB" stroke="#D7828F" stroke-width="6"/>
+  <path d="M835 51q28-21 56 0" stroke="#54A58A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M864 66c-13-19-34-9-27 7l27 27 27-27c7-16-14-26-27-7z" fill="#EE7890"/>
+  <text x="863" y="126" text-anchor="middle" font-family="system-ui, sans-serif" font-size="16" font-weight="800" fill="#287DB4">CLEAN HANDS</text>
+  <text x="863" y="148" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" font-weight="700" fill="#287DB4">HEALTHY YOU!</text>
+
+  <!-- Potted greenery at the wall edges -->
+  <g stroke-linejoin="round">
+    <path d="M164 190c-24-31-21-60-1-66 16-4 24 17 13 34 23-25 42-16 34 3-5 13-22 22-40 29z" fill="#3CA66E" stroke="#267A59" stroke-width="4"/><path d="M170 186 162 137M171 180l25-27" stroke="#9AD47A" stroke-width="4"/>
+    <path d="M144 182h67l-8 24h-51z" fill="#D78162" stroke="#9C5947" stroke-width="4"/><path d="M142 181h71" stroke="#F4B07C" stroke-width="7" stroke-linecap="round"/>
+    <path d="M710 192c-24-33-18-57 1-60 16-2 21 18 11 33 18-26 40-18 33 1-5 14-24 20-45 26z" fill="#42A86A" stroke="#267A59" stroke-width="4"/><path d="M715 188 711 146M716 184l26-28" stroke="#A4DA76" stroke-width="4"/>
+    <path d="M692 183h67l-8 24h-51z" fill="#D78162" stroke="#9C5947" stroke-width="4"/><path d="M690 182h71" stroke="#F4B07C" stroke-width="7" stroke-linecap="round"/>
+  </g>
+
+  <!-- Small clean green mat near the door -->
+  <path d="M667 216q0-7 9-7h111q8 0 11 8l10 20q2 7-7 7H680q-7 0-9-7z" fill="#77B947" stroke="#4F943E" stroke-width="4"/>
+  <path d="M680 221h103" stroke="#A8D567" stroke-width="4" stroke-linecap="round" opacity=".75"/>
+
+  <!-- Gentle light pools and corner foliage framing the play space -->
+  <ellipse cx="476" cy="268" rx="370" ry="50" fill="#FFF2D2" opacity=".12"/>
+  <g opacity=".9" stroke-linejoin="round">
+    <path d="M0 514c35-47 61-48 74-6 14-54 54-58 51-13 35-40 68-24 48 17 40-25 63-4 46 28H0z" fill="#3F9B5B" stroke="#28734C" stroke-width="5"/>
+    <path d="M0 531c27-37 40-52 63-61M51 539l24-40M114 538l-2-45M168 539l27-32" stroke="#8ACD70" stroke-width="5"/>
+    <path d="M960 519c-35-48-61-48-74-6-14-54-54-58-51-13-35-40-68-24-48 17-40-25-63-4-46 28h219z" fill="#3F9B5B" stroke="#28734C" stroke-width="5"/>
+    <path d="M960 531c-27-37-40-52-63-61M909 539l-24-40M846 538l2-45M792 539l-27-32" stroke="#8ACD70" stroke-width="5"/>
+  </g>
 </svg>
