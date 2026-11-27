@@ -7,7 +7,7 @@ export function updatePlayer(world: QuestWorld, dt: number) {
   player.invulnerable = Math.max(0, player.invulnerable - dt)
   player.damageFlash = Math.max(0, player.damageFlash - dt)
   player.collectFlash = Math.max(0, player.collectFlash - dt)
-  if (world.stage !== 'collect') return
+  if (world.stage !== 'collect' && world.stage !== 'treat') return
 
   let dx = Number(world.keys.has('right')) - Number(world.keys.has('left'))
   let dy = Number(world.keys.has('down')) - Number(world.keys.has('up'))

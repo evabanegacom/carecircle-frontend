@@ -3,8 +3,9 @@ import { getMission } from './scene'
 import type { Direction, QuestWorld } from './types'
 
 export function pressDirection(world: QuestWorld, direction: Direction) {
-  if (!world.started || world.stage !== 'wash') return
+  if (!world.started || (world.stage !== 'wash' && world.stage !== 'treat')) return
   const mission = getMission(world.missionId)
+  if (world.stage === 'treat' && Math.hypot(world.player.x - mission.goal.x, world.player.y - mission.goal.y) > (mission.interactionRadius ?? 82)) return
   const step = mission.lesson[world.washStep]
   if (!step) return
   if (step.direction !== direction) {
@@ -38,12 +39,12 @@ export function interactWithGoal(world: QuestWorld) {
     world.messageTime = 2.5
     return
   }
-  if (Math.hypot(world.player.x - mission.goal.x, world.player.y - mission.goal.y) > 82) {
+  if (Math.hypot(world.player.x - mission.goal.x, world.player.y - mission.goal.y) > (mission.interactionRadius ?? 82)) {
   world.message = `Follow the arrow to the ${mission.goalName}, then press E to begin.`
     world.messageTime = 2.5
     return
   }
-  world.stage = 'wash'
+  world.stage = mission.finalStage ?? 'wash'
   world.washStep = 0
   world.message = mission.lessonIntro
   world.messageTime = 5

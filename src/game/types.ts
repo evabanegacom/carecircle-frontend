@@ -1,6 +1,6 @@
 export type Direction = 'up' | 'down' | 'left' | 'right'
 import type { MissionId } from './scene'
-export type QuestStage = 'collect' | 'wash' | 'complete'
+export type QuestStage = 'collect' | 'wash' | 'treat' | 'complete' | 'failed'
 export type Collectible = {
   id: string
   label: string
@@ -38,6 +38,7 @@ export type QuestWorld = {
   messageTime: number
   elapsed: number
   victoryTime: number
+  timeRemaining: number | null
 }
 
 export type QuestSnapshot = {
@@ -50,4 +51,6 @@ export type QuestSnapshot = {
   message: string
   messageTime: number
   complete: boolean
+  failed: boolean
+  timeRemaining: number | null
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react'
-import { ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Heart, Pause, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, Heart, Pause, Play, RotateCcw, Sparkles, Trophy } from 'lucide-react'
 import type { Direction, QuestSnapshot, QuestWorld } from './game/types'
 import { interactWithGoal, pressDirection } from './game/mission'
 import { createWorld, getMission, MISSIONS, type MissionId } from './game/scene'
@@ -7,14 +7,15 @@ import { snapshot } from './game/world'
 import { createQuestPhaserGame, type PhaserQuestScene } from './game/PhaserQuestScene'
 import './healthQuest.css'
 
-type Progress = { xp: number; cleanHandsBadge: boolean; nextMissionUnlocked: boolean }
+type Progress = { xp: number; cleanHandsBadge: boolean; nextMissionUnlocked: boolean; relativeCareUnlocked: boolean }
 const PROGRESS_KEY = 'peercare-health-quest-progress-v1'
+const directionArrow: Record<Direction, string> = { up: '↑', down: '↓', left: '←', right: '→' }
 
 function readProgress(): Progress {
   try {
     const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null')
-    return { xp: Math.max(0, Number(saved?.xp) || 0), cleanHandsBadge: Boolean(saved?.cleanHandsBadge), nextMissionUnlocked: Boolean(saved?.nextMissionUnlocked) }
-  } catch { return { xp: 0, cleanHandsBadge: false, nextMissionUnlocked: false } }
+    return { xp: Math.max(0, Number(saved?.xp) || 0), cleanHandsBadge: Boolean(saved?.cleanHandsBadge), nextMissionUnlocked: Boolean(saved?.nextMissionUnlocked), relativeCareUnlocked: Boolean(saved?.relativeCareUnlocked) }
+  } catch { return { xp: 0, cleanHandsBadge: false, nextMissionUnlocked: false, relativeCareUnlocked: false } }
 }
 
 export default function HealthQuest({ back }: { back: () => void }) {
@@ -65,7 +66,7 @@ export default function HealthQuest({ back }: { back: () => void }) {
     if (game.complete && !rewardAppliedRef.current) {
       rewardAppliedRef.current = true
       setProgress(current => {
-        const updated = { xp: current.xp + 150, cleanHandsBadge: current.cleanHandsBadge || selectedMission === 'clean-hands', nextMissionUnlocked: current.nextMissionUnlocked || selectedMission === 'clean-hands' }
+        const updated = { xp: current.xp + 150, cleanHandsBadge: current.cleanHandsBadge || selectedMission === 'clean-hands', nextMissionUnlocked: current.nextMissionUnlocked || selectedMission === 'clean-hands', relativeCareUnlocked: current.relativeCareUnlocked || selectedMission === 'rainbow-snack' }
         localStorage.setItem(PROGRESS_KEY, JSON.stringify(updated))
         return updated
       })
@@ -78,8 +79,14 @@ export default function HealthQuest({ back }: { back: () => void }) {
     if (world.stage === 'wash') {
       if (phaserSceneRef.current) phaserSceneRef.current.direction(direction)
       else pressDirection(world, direction)
-    }
-    else world.keys.add(direction)
+    } else if (world.stage === 'treat') {
+      const mission = getMission(world.missionId)
+      const nearPatient = Math.hypot(world.player.x - mission.goal.x, world.player.y - mission.goal.y) <= (mission.interactionRadius ?? 82)
+      const nextStep = mission.lesson[world.washStep]
+      if (phaserSceneRef.current) phaserSceneRef.current.direction(direction)
+      else if (nearPatient && nextStep?.direction === direction) pressDirection(world, direction)
+      else world.keys.add(direction)
+    } else world.keys.add(direction)
   }, [])
 
   const keyDirection = (key: string): Direction | null => ({ ArrowUp: 'up', w: 'up', W: 'up', ArrowDown: 'down', s: 'down', S: 'down', ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right' } as Record<string, Direction>)[key] || null
@@ -165,6 +172,7 @@ export default function HealthQuest({ back }: { back: () => void }) {
 
   const mission = getMission(selectedMission)
   const washStep = mission.lesson[game.washStep]
+  const nearTreatmentTarget = Math.hypot(worldRef.current.player.x - mission.goal.x, worldRef.current.player.y - mission.goal.y) <= (mission.interactionRadius ?? 82)
   const collected = new Set(worldRef.current.items.filter(item => item.collected).map(item => item.id))
   const missionOptions = Object.values(MISSIONS)
 
@@ -178,16 +186,16 @@ export default function HealthQuest({ back }: { back: () => void }) {
       <section className="quest-intro-row">
         <div className="quest-brand-mark" aria-hidden="true"><img src="/game-assets/quest-logo.svg" alt=""/></div>
         <div className="quest-title-copy"><span className="quest-eyebrow">PEERCARE HEALTH QUEST</span><h1>{mission.title}</h1><p>{mission.opening}</p></div>
-        <div className="quest-level-pill"><span className="quest-level-dot"/> LEVEL {selectedMission === 'clean-hands' ? '1' : '2'} <b>·</b> {mission.location}</div>
+        <div className="quest-level-pill"><span className="quest-level-dot"/> LEVEL {selectedMission === 'clean-hands' ? '1' : selectedMission === 'rainbow-snack' ? '2' : '3'} <b>·</b> {mission.location}</div>
       </section>
 
       <section className="quest-mission-picker" aria-label="Choose a mission">
         {missionOptions.map((option, index) => {
-          const locked = option.id === 'rainbow-snack' && !progress.nextMissionUnlocked
+          const locked = (option.id === 'rainbow-snack' && !progress.nextMissionUnlocked) || (option.id === 'relative-care' && !progress.relativeCareUnlocked)
           return <button key={option.id} className={`quest-mission-card ${selectedMission === option.id ? 'is-selected' : ''}`} disabled={locked} aria-pressed={selectedMission === option.id} onClick={() => switchMission(option.id)}>
             <span className={`quest-mission-art mission-art-${option.id}`}><i>{index === 0 ? '\u00e2\u0153\u00a6' : '\u00e2\u0153\u00bf'}</i><b>{index === 0 ? '\u00e2\u0153\u2039' : '\u00f0\u0178\u008d\u017d'}</b></span>
-            <span className="quest-mission-copy"><small>{locked ? 'LOCKED - COMPLETE LEVEL 1' : `LEVEL 0${index + 1} - ${option.location}`}</small><b>{option.title}</b><em>{option.objective}</em></span>
-            <span className="quest-mission-state">{locked ? '\u00f0\u0178\u201d\u2019' : selectedMission === option.id ? 'PLAYING' : 'PLAY'}</span>
+            <span className="quest-mission-copy"><small>{locked ? `LOCKED - COMPLETE LEVEL ${option.id === 'relative-care' ? '2' : '1'}` : `LEVEL 0${index + 1} - ${option.location}`}</small><b>{option.title}</b><em>{option.objective}</em></span>
+            <span className="quest-mission-state">{locked ? 'LOCKED' : selectedMission === option.id ? 'PLAYING' : 'PLAY'}</span>
           </button>
         })}
       </section>
@@ -201,10 +209,10 @@ export default function HealthQuest({ back }: { back: () => void }) {
           <div className="quest-hud-collected" aria-label={`${game.collected} of ${mission.items.length} items collected`}>
             {mission.items.map(item => <span className={`quest-item-chip ${collected.has(item.id) ? 'is-collected' : ''}`} key={item.id} title={item.label}><img src={`/game-assets/${item.asset}`} alt=""/>{collected.has(item.id) && <i><Check size={10}/></i>}</span>)}
           </div>
-          <div className="quest-hud-stats"><span className="quest-hearts" aria-label={`${game.health} hearts remaining`}>{[0, 1, 2].map(index => <Heart key={index} size={17} fill={index < game.health ? 'currentColor' : 'none'} className={index < game.health ? 'heart-active' : 'heart-empty'}/>)}</span><span className="quest-score"><Sparkles size={14}/>{game.score}</span><button className="quest-pause-button" onClick={() => changePaused(!paused)} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? <Play size={16} fill="currentColor"/> : <Pause size={16} fill="currentColor"/>}</button></div>
+          <div className="quest-hud-stats"><span className="quest-hearts" aria-label={`${game.health} hearts remaining`}>{[0, 1, 2].map(index => <Heart key={index} size={17} fill={index < game.health ? 'currentColor' : 'none'} className={index < game.health ? 'heart-active' : 'heart-empty'}/>)}</span><span className="quest-score"><Sparkles size={14}/>{game.score}</span>{game.timeRemaining !== null && game.stage === 'collect' && <span className={`quest-timer ${game.timeRemaining <= 20 ? 'is-urgent' : ''}`} aria-label={`${game.timeRemaining} seconds to find the care kit`}><Clock size={13}/>{Math.floor(game.timeRemaining / 60)}:{String(game.timeRemaining % 60).padStart(2, '0')}</span>}<button className="quest-pause-button" onClick={() => changePaused(!paused)} aria-label={paused ? 'Resume game' : 'Pause game'}>{paused ? <Play size={16} fill="currentColor"/> : <Pause size={16} fill="currentColor"/>}</button></div>
           </div>
           <div ref={gameMountRef} className="quest-canvas quest-phaser-root" role="img" aria-label={`Kemi explores the ${mission.location.toLowerCase()}. Use the arrow keys or WASD to move, Shift to run, and E at the goal.`} />
-          {!game.started && <div className="quest-intro-scrim"><div className="quest-intro-card" role="dialog" aria-modal="true" aria-labelledby="quest-intro-title"><img className="quest-intro-kemi" src="/game-assets/kemi-walk-0.svg" alt="Kemi, ready to run"/><span className="quest-eyebrow">KEMI NEEDS YOUR HELP</span><h2 id="quest-intro-title">{mission.title}</h2><p>{mission.opening}</p><ol><li><b>Collect five items</b><span>{mission.objective}</span></li><li><b>Dodge the {mission.hazardName}</b><span>Keep all three hearts.</span></li><li><b>Follow the arrow to the {mission.goalName}</b><span>Press E, then complete seven steps.</span></li></ol><button className="quest-primary-button" onClick={startMission}><Play size={16} fill="currentColor"/> Start the mission</button></div></div>}
+          {!game.started && <div className="quest-intro-scrim"><div className="quest-intro-card" role="dialog" aria-modal="true" aria-labelledby="quest-intro-title"><img className="quest-intro-kemi" src="/game-assets/kemi-walk-0.svg" alt="Kemi, ready to run"/><span className="quest-eyebrow">KEMI NEEDS YOUR HELP</span><h2 id="quest-intro-title">{mission.title}</h2><p>{mission.opening}</p><ol><li><b>{mission.id === 'relative-care' ? 'Collect five sealed care packs' : 'Collect five items'}</b><span>{mission.objective}</span></li><li><b>Dodge the {mission.hazardName}</b><span>Keep all three hearts.</span></li><li><b>Follow the arrow to the {mission.goalName}</b><span>Press E, then complete {mission.lesson.length} steps.</span></li></ol><button className="quest-primary-button" onClick={startMission}><Play size={16} fill="currentColor"/> Start the mission</button></div></div>}
           <div className="quest-mobile-pad" aria-label="Touch movement controls">
             <button className="pad-up" aria-label="Move up" onPointerDown={e => touchStart(e, 'up')} onPointerUp={e => touchEnd(e, 'up')} onPointerCancel={e => touchEnd(e, 'up')}><ChevronUp size={24}/></button>
             <button className="pad-left" aria-label="Move left" onPointerDown={e => touchStart(e, 'left')} onPointerUp={e => touchEnd(e, 'left')} onPointerCancel={e => touchEnd(e, 'left')}><ChevronLeft size={24}/></button>
@@ -213,15 +221,18 @@ export default function HealthQuest({ back }: { back: () => void }) {
             <button className="pad-down" aria-label="Move down" onPointerDown={e => touchStart(e, 'down')} onPointerUp={e => touchEnd(e, 'down')} onPointerCancel={e => touchEnd(e, 'down')}><ChevronDown size={24}/></button>
             <button className={`pad-run ${running ? 'is-running' : ''}`} aria-label={running ? 'Stop running' : 'Run'} onPointerDown={e => { e.preventDefault(); setRunning(true) }} onPointerUp={e => { e.preventDefault(); setRunning(false) }} onPointerCancel={() => setRunning(false)}><span>➤</span></button>
           </div>
-          {game.started && game.stage === 'collect' && game.collected === mission.items.length && <button className="quest-goal-interact" onClick={useGoal}><span className="quest-goal-key">E</span>{selectedMission === 'clean-hands' ? 'Start handwashing' : 'Build your picnic snack'}<ArrowRight size={16}/></button>}
+          {game.started && game.stage === 'collect' && game.collected === mission.items.length && <button className="quest-goal-interact" onClick={useGoal}><span className="quest-goal-key">E</span>{selectedMission === 'clean-hands' ? 'Start handwashing' : selectedMission === 'rainbow-snack' ? 'Build your picnic snack' : 'Start Nia’s care plan'}<ArrowRight size={16}/></button>}
+          {game.started && game.stage === 'treat' && nearTreatmentTarget && washStep && <div className="quest-treatment-prompt" role="status"><span>PRESS <b>{directionArrow[washStep.direction]}</b></span><strong>{washStep.name}</strong><small>Stay close to Nia · the germ sprites are still moving</small></div>}
+          {game.started && game.stage === 'treat' && !nearTreatmentTarget && <div className="quest-treatment-away" role="status">Run back to Nia’s bedside when the path is clear.</div>}
           {game.started && game.messageTime !== 0 && game.message && <div className={`quest-world-message ${game.stage === 'complete' ? 'message-success' : ''}`} role="status"><span>{game.stage === 'complete' ? <Sparkles size={16}/> : <span className="quest-message-dot"/>}</span>{game.message}</div>}
           {paused && <div className="quest-pause-scrim"><div className="quest-pause-card"><span className="quest-modal-icon"><Pause size={22}/></span><span className="quest-eyebrow">TAKE A BREATHER</span><h2>Adventure paused</h2><p>Your supplies and progress are right where you left them.</p><button className="quest-primary-button" onClick={() => changePaused(false)}><Play size={16} fill="currentColor"/> Keep playing</button></div></div>}
-          {game.complete && <div className="quest-win-scrim"><div className="quest-win-card" role="dialog" aria-modal="true" aria-labelledby="quest-win-title"><div className="quest-win-art"><span className="quest-win-rays"><Sparkles size={30}/></span><span className="quest-win-trophy"><Trophy size={42}/></span><span className="quest-win-check"><Check size={17}/></span></div><span className="quest-eyebrow">MISSION COMPLETE</span><h2 id="quest-win-title">{selectedMission === 'clean-hands' ? 'Clean hands, big win!' : 'Picnic packed, big win!'}</h2><p>{mission.celebration}</p><div className="quest-education"><b>Why it matters</b><span>{mission.lessonWhy}</span></div><div className="quest-reward-row"><span><Sparkles size={18}/><b>+150 XP</b><small>Experience earned</small></span><span><BadgeCheck size={20}/><b>{mission.title}</b><small>Mission badge</small></span></div>{selectedMission === 'clean-hands' && <div className="quest-unlocked"><span className="quest-unlocked-check"><Check size={14}/></span><span><b>Next mission unlocked</b><small>Rainbow Picnic Dash</small></span><ArrowRight size={17}/></div>}<button className="quest-primary-button" onClick={restart}><RotateCcw size={16}/> Play again</button><button className="quest-secondary-button" onClick={() => switchMission(selectedMission === 'clean-hands' ? 'rainbow-snack' : 'clean-hands')}>{selectedMission === 'clean-hands' ? 'Play Rainbow Picnic Dash' : 'Choose another mission'}</button><button className="quest-secondary-button" onClick={back}>Return to PeerCare</button></div></div>}
+          {game.complete && <div className="quest-win-scrim"><div className="quest-win-card" role="dialog" aria-modal="true" aria-labelledby="quest-win-title"><div className="quest-win-art"><span className="quest-win-rays"><Sparkles size={30}/></span><span className="quest-win-trophy"><Trophy size={42}/></span><span className="quest-win-check"><Check size={17}/></span></div><span className="quest-eyebrow">MISSION COMPLETE</span><h2 id="quest-win-title">{selectedMission === 'clean-hands' ? 'Clean hands, big win!' : selectedMission === 'rainbow-snack' ? 'Picnic packed, big win!' : 'Nia is getting better!'}</h2><p>{mission.celebration}</p><div className="quest-education"><b>Why it matters</b><span>{mission.lessonWhy}</span></div><div className="quest-reward-row"><span><Sparkles size={18}/><b>+150 XP</b><small>Experience earned</small></span><span><BadgeCheck size={20}/><b>{mission.title}</b><small>Mission badge</small></span></div>{selectedMission === 'clean-hands' && <div className="quest-unlocked"><span className="quest-unlocked-check"><Check size={14}/></span><span><b>Next mission unlocked</b><small>Rainbow Picnic Dash</small></span><ArrowRight size={17}/></div>}<button className="quest-primary-button" onClick={restart}><RotateCcw size={16}/> Play again</button><button className="quest-secondary-button" onClick={() => switchMission(selectedMission === 'clean-hands' ? 'rainbow-snack' : 'clean-hands')}>{selectedMission === 'clean-hands' ? 'Play Rainbow Picnic Dash' : 'Choose another mission'}</button><button className="quest-secondary-button" onClick={back}>Return to PeerCare</button></div></div>}
+          {game.failed && <div className="quest-pause-scrim"><div className="quest-pause-card" role="dialog" aria-modal="true" aria-labelledby="quest-timeout-title"><span className="quest-modal-icon"><Clock size={22}/></span><span className="quest-eyebrow">TIME IS UP</span><h2 id="quest-timeout-title">Nia needs urgent help</h2><p>{mission.timeoutMessage}</p><div className="quest-education"><b>Medicine safety</b><span>A trusted grown-up follows Nia’s care plan and gives every medicine. Never guess a dose or take medicine on your own.</span></div><button className="quest-primary-button" onClick={restart}><RotateCcw size={16}/> Try the mission again</button><button className="quest-secondary-button" onClick={back}>Return to PeerCare</button></div></div>}
         </div>
 
         <div className="quest-controls-row">
           <div className="quest-control-hint"><span className="quest-control-key">W A S D</span><span className="quest-control-key">↑ ↓ ← →</span><small>Move around</small><span className="quest-control-divider"/><span className="quest-control-key">SHIFT</span><small>Run</small>{game.stage === 'collect' && <><span className="quest-control-divider"/><span className="quest-control-key">E</span><small>Use {mission.goalName}</small></>}</div>
-          {game.stage === 'wash' && <div className="quest-wash-hud"><span className="quest-wash-step">{String(game.washStep + 1).padStart(2, '0')} <i>/ 07</i></span><span className="quest-wash-copy"><b>{washStep?.name || 'All clean!'}</b><small>Press the matching arrow to continue</small></span></div>}
+          {(game.stage === 'wash' || game.stage === 'treat') && <div className={`quest-wash-hud ${game.stage === 'treat' ? 'quest-treatment-hud' : ''}`}><span className="quest-wash-step">{String(game.washStep + 1).padStart(2, '0')} <i>/ {String(mission.lesson.length).padStart(2, '0')}</i></span><span className="quest-wash-copy"><b>{washStep?.name || (game.stage === 'treat' ? 'Treatment complete!' : 'All clean!')}</b><small>{game.stage === 'treat' ? 'Stay close and press the arrow shown by Nia' : 'Press the matching arrow to continue'}</small></span></div>}
         </div>
       </section>
 

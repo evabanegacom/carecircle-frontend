@@ -2,7 +2,7 @@ import type { Collectible, Direction, Germ, QuestWorld } from './types'
 
 export const GAME_WIDTH = 960
 export const GAME_HEIGHT = 540
-export type MissionId = 'clean-hands' | 'rainbow-snack'
+export type MissionId = 'clean-hands' | 'rainbow-snack' | 'relative-care'
 
 type MissionItem = Pick<Collectible, 'id' | 'label' | 'x' | 'y' | 'phase'> & { asset: string }
 type LessonStep = { name: string; direction: Direction; hint: string }
@@ -11,6 +11,7 @@ export type MissionDefinition = {
   goal: { x: number; y: number }; objective: string; goalName: string; hazardName: string; opening: string
   start: string; ready: string; firstFind: string; items: MissionItem[]; germs: Germ[]; lesson: LessonStep[]
   lessonIntro: string; celebration: string; lessonWhy: string
+  finalStage?: 'wash' | 'treat'; collectTimeLimit?: number; timeoutMessage?: string; interactionRadius?: number
 }
 
 const handwashLesson: LessonStep[] = [
@@ -67,6 +68,33 @@ export const MISSIONS: Record<MissionId, MissionDefinition> = {
     lesson: snackLesson, lessonIntro: 'Press the matching arrow to add each part of your snack.', celebration: 'Your rainbow picnic snack is ready! A mix of colorful foods makes snack time fun.',
     lessonWhy: 'Fruit and vegetables come in many colors and flavors. Enjoy a variety of foods, and ask a grown-up to help with washing and slicing.',
   },
+  'relative-care': {
+    id: 'relative-care', title: 'Nia Needs a Helping Hand', location: 'FAMILY BEDROOM', background: 'family-bedroom.svg', goalAsset: 'patient-bed.svg',
+    goal: { x: 800, y: 390 }, objective: 'Find Nia’s five sealed care-kit packs before the timer runs out.', goalName: 'Nia’s bedside', hazardName: 'germ sprites',
+    opening: 'Kemi’s cousin Nia is feeling unwell. Nia’s clinician and trusted grown-up have prepared a care plan. Help Kemi bring the sealed, labeled care kit to the bedside. A grown-up checks every medicine and gives it exactly as directed.',
+    start: 'The care team is ready. Find all five labeled care packs and stay clear of the germ sprites!',
+    ready: 'Care kit collected! Take it to Nia’s bedside. Follow the arrow and press E when Kemi is close.',
+    firstFind: 'Care pack secured! Keep moving and find the rest before time runs out.',
+    items: [
+      { id: 'care-bottle', label: 'Sealed care pack A', asset: 'care-bottle.svg', x: 618, y: 270, phase: .3 },
+      { id: 'care-blister', label: 'Sealed care pack B', asset: 'care-blister.svg', x: 510, y: 446, phase: 1.3 },
+      { id: 'care-liquid', label: 'Sealed care pack C', asset: 'care-liquid.svg', x: 278, y: 415, phase: 2.1 },
+      { id: 'care-patch', label: 'Sealed care pack D', asset: 'care-patch.svg', x: 570, y: 348, phase: 2.8 },
+      { id: 'care-inhaler', label: 'Sealed care pack E', asset: 'care-inhaler.svg', x: 332, y: 274, phase: 3.5 },
+    ],
+    germs: [{ x: 202, y: 302, speed: 80, phase: .4, patrolX: 216, patrolY: 310 }, { x: 700, y: 322, speed: 75, phase: 2.4, patrolX: 716, patrolY: 350 }, { x: 432, y: 470, speed: 70, phase: 4.3, patrolX: 424, patrolY: 458 }],
+    lesson: [
+      { name: 'Care pack A · grown-up checks the label', direction: 'up', hint: 'The trusted grown-up checks that pack A matches Nia’s care plan.' },
+      { name: 'Care pack B · confirm together', direction: 'right', hint: 'Read the label together. Never guess or share someone else’s medicine.' },
+      { name: 'Care pack C · adult checks the amount', direction: 'down', hint: 'The grown-up follows the clinician’s instructions and uses the right measuring tool.' },
+      { name: 'Care pack D · give as directed', direction: 'left', hint: 'Kemi helps the trusted grown-up give only the prescribed treatment.' },
+      { name: 'Care pack E · put medicines away safely', direction: 'up', hint: 'The grown-up locks the medicines away, then stays with Nia.' },
+    ],
+    lessonIntro: 'Stay beside Nia. When the arrow prompt appears, press that direction to help with the next care-plan step. The germ sprites keep moving, so dodge them and come back.',
+    celebration: 'Nia’s care plan is complete. The grown-up stays with her while she rests, and the germ sprites fade away!',
+    lessonWhy: 'Medicines should only be given to the person they were prescribed for and exactly as the label or clinician directs. A trusted grown-up checks and gives every medicine. Keep medicines safely locked away.',
+    finalStage: 'treat', collectTimeLimit: 75, timeoutMessage: 'Nia needs urgent help from her trusted grown-up and care team. Try again to bring her care kit in time.', interactionRadius: 96,
+  },
 }
 
 export const SINK = MISSIONS['clean-hands'].goal
@@ -83,6 +111,6 @@ export function createWorld(missionId: MissionId = 'clean-hands'): QuestWorld {
     keys: new Set(), running: false, germs: mission.germs.map(germ => ({ ...germ })), items, particles: [], score: 0, health: 3,
     stage: 'collect', washStep: 0,
     message: mission.objective, messageTime: 5,
-    elapsed: 0, victoryTime: 0,
+    elapsed: 0, victoryTime: 0, timeRemaining: mission.collectTimeLimit ?? null,
   }
 }

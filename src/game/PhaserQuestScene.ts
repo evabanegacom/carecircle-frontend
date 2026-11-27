@@ -12,6 +12,8 @@ const FILES = {
   soap: 'soap-bar.png', towel: 'folded-towel.png', brush: 'soap-bar-pink.png',
   wash: 'handwash-bottle.png', sanitizer: 'hygiene-bottle.png',
   apple: 'fruit-apple.svg', berry: 'fruit-berries.svg', banana: 'fruit-banana.svg', carrot: 'fruit-carrot.svg', orange: 'fruit-orange.svg',
+  familyBedroom: 'family-bedroom.svg', patientBed: 'patient-bed.svg', patientRecovered: 'patient-recovered.svg',
+  'care-bottle': 'care-bottle.svg', 'care-blister': 'care-blister.svg', 'care-liquid': 'care-liquid.svg', 'care-patch': 'care-patch.svg', 'care-inhaler': 'care-inhaler.svg',
 } as const
 const asset = (file: string) => `/game-assets/${file}`
 
@@ -54,9 +56,9 @@ export class PhaserQuestScene extends Phaser.Scene {
   create() {
     const world = this.worldRef.current
     const mission = getMission(world.missionId)
-    const backgroundKey = world.missionId === 'clean-hands' ? 'bathroom' : 'garden'
-    const goalKey = world.missionId === 'clean-hands' ? 'sink' : 'picnicTable'
-    const hazardKey = world.missionId === 'clean-hands' ? 'germ' : 'crumb'
+    const backgroundKey = world.missionId === 'clean-hands' ? 'bathroom' : world.missionId === 'rainbow-snack' ? 'garden' : 'familyBedroom'
+    const goalKey = world.missionId === 'clean-hands' ? 'sink' : world.missionId === 'rainbow-snack' ? 'picnicTable' : 'patientBed'
+    const hazardKey = world.missionId === 'rainbow-snack' ? 'crumb' : 'germ'
     this.add.image(GAME_WIDTH / 2, GAME_HEIGHT / 2, backgroundKey).setDisplaySize(GAME_WIDTH, GAME_HEIGHT).setDepth(0)
 
     // Soft drifting pollen adds a little life without cluttering the floor.
@@ -121,6 +123,16 @@ export class PhaserQuestScene extends Phaser.Scene {
   }
 
   resetMissionVisuals() {
+    const world = this.worldRef.current
+    if (world.missionId === 'relative-care') this.goalObject.setTexture('patientBed')
+    world.germs.forEach((germ, index) => {
+      const sprite = this.germSprites[index]
+      const sensor = this.germSensors[index]
+      sprite?.setVisible(true).setPosition(germ.x, germ.y)
+      const body = sensor?.body as Phaser.Physics.Arcade.Body | undefined
+      if (body) body.enable = true
+      sensor?.setPosition(germ.x, germ.y)
+    })
     for (const item of this.worldRef.current.items) {
       const sprite = this.itemSprites.get(item.id)
       if (!sprite) continue
@@ -138,8 +150,16 @@ export class PhaserQuestScene extends Phaser.Scene {
       const previousStep = world.washStep
       pressDirection(world, direction)
       if (world.washStep > previousStep) this.playGoalFeedback()
-    }
-    else world.keys.add(direction)
+    } else if (world.stage === 'treat') {
+      const mission = getMission(world.missionId)
+      const closeToPatient = Math.hypot(world.player.x - mission.goal.x, world.player.y - mission.goal.y) <= (mission.interactionRadius ?? 82)
+      const nextStep = mission.lesson[world.washStep]
+      if (closeToPatient && nextStep?.direction === direction) {
+        const previousStep = world.washStep
+        pressDirection(world, direction)
+        if (world.washStep > previousStep) this.playGoalFeedback()
+      } else world.keys.add(direction)
+    } else world.keys.add(direction)
   }
 
   interact() {
@@ -168,10 +188,10 @@ export class PhaserQuestScene extends Phaser.Scene {
     this.goalRing.setVisible(allItemsFound && world.stage !== 'complete')
     this.goalStatus.setVisible(allItemsFound)
     if (allItemsFound) {
-      this.goalStatus.setText(world.stage === 'collect' ? `PRESS E  ·  ${world.missionId === 'clean-hands' ? 'WASH HANDS' : 'BUILD SNACK'}` : world.stage === 'wash' ? `${world.washStep + 1} / ${mission.lesson.length}  ·  ${mission.lesson[world.washStep]?.name.toUpperCase() || 'FINISH'}` : 'MISSION COMPLETE!')
+      this.goalStatus.setText(world.stage === 'collect' ? `PRESS E  ·  ${world.missionId === 'clean-hands' ? 'WASH HANDS' : world.missionId === 'rainbow-snack' ? 'BUILD SNACK' : 'HELP NIA'}` : world.stage === 'wash' || world.stage === 'treat' ? `${world.washStep + 1} / ${mission.lesson.length}  ·  ${mission.lesson[world.washStep]?.name.toUpperCase() || 'FINISH'}` : world.stage === 'failed' ? 'TIME IS UP' : 'MISSION COMPLETE!')
     }
     const player = world.player
-    const moving = world.keys.size > 0 && world.stage === 'collect'
+    const moving = world.keys.size > 0 && (world.stage === 'collect' || world.stage === 'treat')
     const stride = Math.sin(player.walkTime * 1.7)
     this.player.setPosition(player.x, player.y - (moving ? Math.abs(stride) * 3 : Math.sin(player.walkTime) * 1))
     this.player.setDepth(player.y)
@@ -196,9 +216,16 @@ export class PhaserQuestScene extends Phaser.Scene {
     world.germs.forEach((germ, index) => {
       const sprite = this.germSprites[index]
       const sensor = this.germSensors[index]
+      const recovered = world.missionId === 'relative-care' && world.stage === 'complete'
+      sprite.setVisible(!recovered)
+      const body = sensor.body as Phaser.Physics.Arcade.Body
+      body.enable = !recovered
       sprite.setPosition(germ.x, germ.y + Math.sin(germ.phase) * 9).setRotation(Math.sin(germ.phase * .7) * .2).setDepth(germ.y)
       sensor.setPosition(germ.x, germ.y)
     })
+    if (world.missionId === 'relative-care' && world.stage === 'complete' && this.goalObject.texture.key !== 'patientRecovered') {
+      this.goalObject.setTexture('patientRecovered')
+    }
     for (const item of world.items) {
       const sprite = this.itemSprites.get(item.id)!
       const halo = this.itemHalos.get(item.id)!
@@ -234,7 +261,8 @@ export class PhaserQuestScene extends Phaser.Scene {
 
   private onGermBump(germ: QuestWorld['germs'][number]) {
     const world = this.worldRef.current
-    if (!world.started || world.stage !== 'collect' || world.player.invulnerable > 0) return
+    const canBeHit = world.stage === 'collect' || (world.stage === 'treat' && world.missionId === 'relative-care')
+    if (!world.started || !canBeHit || world.player.invulnerable > 0) return
     world.health -= 1
     world.score = Math.max(0, world.score - 25)
     world.player.invulnerable = 1.65
