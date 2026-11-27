@@ -57,6 +57,7 @@
 .quest-control-key { display:inline-flex; align-items:center; justify-content:center; min-width:25px; height:23px; padding:0 6px; border:1px solid #e2e5dc; border-bottom-width:2px; border-radius:6px; color:#61756a; background:#fff; font-size:8px; font-weight:850; letter-spacing:.2px; }
 .quest-control-divider { width:1px; height:19px; margin:0 4px; background:#e7e9e0; }
 .quest-mobile-pad { display:none; }
+.quest-mobile-instructions { display:none; }
 .quest-wash-hud { display:flex; align-items:center; gap:10px; margin-left:auto; }
 .quest-wash-step { color:#d8856e; font-size:17px; font-weight:850; font-variant-numeric:tabular-nums; }
 .quest-wash-step i { color:#9d9d8e; font-size:10px; font-style:normal; }
@@ -384,6 +385,19 @@
   .quest-controls-row { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:9px; min-height:0; padding:10px 8px; }
   .quest-controls-row .quest-mobile-pad { position:relative; inset:auto; display:grid; margin:0; }
   .quest-wash-hud { width:100%; justify-content:center; margin:0; }
+  .quest-canvas-wrap > .quest-goal-interact,
+  .quest-canvas-wrap > .quest-treatment-prompt,
+  .quest-canvas-wrap > .quest-treatment-away,
+  .quest-canvas-wrap > .quest-world-message { display:none; }
+  .quest-mobile-instructions { display:grid; width:100%; justify-items:center; gap:7px; }
+  .quest-mobile-goal { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:42px; max-width:100%; padding:7px 12px; border:2px solid #fff3a8; border-radius:999px; color:#fff; background:linear-gradient(110deg,#1889c8,#3477d1); box-shadow:0 3px 0 #17558f; font-size:11px; font-weight:850; }
+  .quest-mobile-step-prompt,.quest-mobile-message { display:grid; justify-items:center; gap:4px; width:min(100%,420px); padding:9px 12px; border:1px solid #b9e1f1; border-radius:13px; color:#16466f; background:#f1fbff; text-align:center; font-size:11px; font-weight:750; line-height:1.35; }
+  .quest-mobile-step-prompt>span { display:flex; align-items:center; gap:7px; color:#1680bb; font-size:9px; letter-spacing:.1em; }
+  .quest-mobile-step-prompt>span b { display:grid; width:29px; height:29px; place-items:center; border:2px solid #208fd0; border-radius:9px; color:#fff; background:#35bce8; font-size:20px; }
+  .quest-mobile-step-prompt strong { font-size:13px; }
+  .quest-mobile-step-prompt small { color:#54748c; font-size:9px; }
+  .quest-mobile-message { border-color:#f3d66d; color:#fff; background:#102f68; }
+  .quest-mobile-message.message-success { border-color:#b8f078; color:#f4ffdf; background:#17613f; }
 }
 
 @media (max-width:520px) {
