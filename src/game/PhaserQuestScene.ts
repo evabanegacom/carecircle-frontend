@@ -313,7 +313,7 @@ export function createQuestPhaserGame(parent: HTMLElement, worldRef: MutableRefO
     height: GAME_HEIGHT,
     backgroundColor: '#b8e4d9',
     transparent: false,
-    // Keep the complete playfield visible on narrow portrait screens.
+    // Fit the complete world inside mobile viewports so neither side is cropped.
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     physics: { default: 'arcade', arcade: { debug: false, gravity: { x: 0, y: 0 } } },
     render: { antialias: true, roundPixels: true },

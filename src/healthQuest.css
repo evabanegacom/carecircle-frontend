@@ -453,3 +453,15 @@
   .quest-mission-picker { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .quest-mission-copy em { display:none; }
 }
+
+/* Keep the status bar in the card's normal flow above the Phaser viewport. */
+@media (max-width:760px) {
+  .quest-game-card { display:flex; flex-direction:column; }
+  .quest-game-card > .quest-game-hud { position:relative; inset:auto; order:0; flex:none; width:100%; margin:0; }
+  .quest-game-card > .quest-canvas-wrap { order:1; flex:none; }
+  .quest-game-card > .quest-controls-row { order:2; flex:none; }
+}
+
+@media (max-width:760px) and (orientation:portrait) {
+  .quest-game-card > .quest-canvas-wrap { aspect-ratio:4 / 3; }
+}
