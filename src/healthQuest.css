@@ -389,3 +389,53 @@
 @media (max-width:520px) {
   .quest-canvas-wrap { height:min(54vh,430px); height:min(54svh,430px); min-height:280px; }
 }
+
+/* Small-screen play layout: keep mission choices readable and make the touch
+   controls comfortable without letting the HUD crowd the scene. */
+@media (max-width:520px) {
+  .quest-page { padding: max(10px,env(safe-area-inset-top)) 10px calc(22px + env(safe-area-inset-bottom)); }
+  .quest-page-inner { width:100%; }
+  .quest-intro-row { display:grid; grid-template-columns:40px minmax(0,1fr); align-items:center; }
+  .quest-title-copy { min-width:0; }
+  .quest-title-copy h1 { overflow-wrap:anywhere; }
+  .quest-level-pill { grid-column:2; justify-self:start; margin:0; max-width:100%; }
+  .quest-mission-picker { grid-template-columns:minmax(0,1fr); gap:7px; }
+  .quest-mission-card { min-height:62px; padding:7px 10px; }
+  .quest-mission-art { width:42px; height:42px; }
+  .quest-mission-copy em { display:block; white-space:normal; line-height:1.25; }
+  .quest-mission-copy small { font-size:7px; letter-spacing:.45px; }
+  .quest-objective { align-items:center; }
+  .quest-objective>span:nth-child(2) { min-width:0; }
+  .quest-objective small { display:block; overflow-wrap:anywhere; }
+  .quest-game-card { border-width:2px; border-radius:16px; }
+  .quest-game-hud { grid-template-columns:minmax(0,1fr) auto; }
+  .quest-hud-title { min-width:0; }
+  .quest-hud-title b { font-size:9px; }
+  .quest-hud-stats { flex-wrap:wrap; justify-content:flex-end; max-width:125px; }
+  .quest-timer { padding:5px 6px; font-size:10px; }
+  .quest-canvas-wrap { min-height:0; height:auto; aspect-ratio:16 / 10; }
+  .quest-intro-scrim { padding:10px; }
+  .quest-intro-card { width:min(100%,390px); }
+  .quest-controls-row { padding:9px 8px calc(11px + env(safe-area-inset-bottom)); }
+  .quest-mobile-pad { grid-template-columns:repeat(3,44px); grid-template-rows:repeat(3,42px); gap:4px; }
+  .quest-mobile-pad button { border-radius:13px; }
+  .quest-mobile-pad .pad-run { width:48px; height:44px; margin-left:3px; }
+  .quest-wash-hud { justify-content:center; }
+}
+
+@media (max-width:360px) {
+  .quest-back { font-size:10px; }
+  .quest-player-progress { gap:4px; font-size:9px; }
+  .quest-title-copy h1 { font-size:21px; }
+  .quest-level-pill { font-size:7px; }
+  .quest-hud-stats { max-width:104px; gap:4px; }
+  .quest-score { padding:4px 5px; }
+  .quest-mobile-pad { grid-template-columns:repeat(3,40px); grid-template-rows:repeat(3,38px); }
+  .quest-mobile-pad .pad-run { width:43px; height:40px; }
+}
+
+@media (max-width:760px) and (orientation:landscape) {
+  .quest-canvas-wrap { height:min(68svh,390px); min-height:230px; }
+  .quest-mission-picker { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .quest-mission-copy em { display:none; }
+}

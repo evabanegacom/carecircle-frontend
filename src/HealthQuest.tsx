@@ -136,6 +136,16 @@ export default function HealthQuest({ back }: { back: () => void }) {
       worldRef.current.keys.delete(direction)
     }
   }
+  const runTouchStart = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    if (pausedRef.current || !worldRef.current.started) return
+    event.currentTarget.setPointerCapture(event.pointerId)
+    setRunning(true)
+  }
+  const runTouchEnd = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    event.preventDefault()
+    setRunning(false)
+  }
 
   const restart = () => {
     worldRef.current = createWorld(selectedMission)
@@ -226,12 +236,12 @@ export default function HealthQuest({ back }: { back: () => void }) {
           <div className="quest-control-hint"><span className="quest-control-key">W A S D</span><span className="quest-control-key">↑ ↓ ← →</span><small>Move around</small><span className="quest-control-divider"/><span className="quest-control-key">SHIFT</span><small>Run</small>{game.stage === 'collect' && <><span className="quest-control-divider"/><span className="quest-control-key">E</span><small>Use {mission.goalName}</small></>}</div>
           {(game.stage === 'wash' || game.stage === 'treat') && <div className={`quest-wash-hud ${game.stage === 'treat' ? 'quest-treatment-hud' : ''}`}><span className="quest-wash-step">{String(game.washStep + 1).padStart(2, '0')} <i>/ {String(mission.lesson.length).padStart(2, '0')}</i></span><span className="quest-wash-copy"><b>{washStep?.name || (game.stage === 'treat' ? 'Treatment complete!' : 'All clean!')}</b><small>{game.stage === 'treat' ? 'Stay close and press the arrow shown by Nia' : 'Press the matching arrow to continue'}</small></span></div>}
           <div className="quest-mobile-pad" aria-label="Touch movement controls">
-            <button className="pad-up" aria-label="Move up" onPointerDown={e => touchStart(e, 'up')} onPointerUp={e => touchEnd(e, 'up')} onPointerCancel={e => touchEnd(e, 'up')}><ChevronUp size={24}/></button>
-            <button className="pad-left" aria-label="Move left" onPointerDown={e => touchStart(e, 'left')} onPointerUp={e => touchEnd(e, 'left')} onPointerCancel={e => touchEnd(e, 'left')}><ChevronLeft size={24}/></button>
+            <button className="pad-up" aria-label="Move up" onPointerDown={e => touchStart(e, 'up')} onPointerUp={e => touchEnd(e, 'up')} onPointerCancel={e => touchEnd(e, 'up')} onLostPointerCapture={e => touchEnd(e, 'up')}><ChevronUp size={24}/></button>
+            <button className="pad-left" aria-label="Move left" onPointerDown={e => touchStart(e, 'left')} onPointerUp={e => touchEnd(e, 'left')} onPointerCancel={e => touchEnd(e, 'left')} onLostPointerCapture={e => touchEnd(e, 'left')}><ChevronLeft size={24}/></button>
             <span className="pad-center"><Sparkles size={14}/></span>
-            <button className="pad-right" aria-label="Move right" onPointerDown={e => touchStart(e, 'right')} onPointerUp={e => touchEnd(e, 'right')} onPointerCancel={e => touchEnd(e, 'right')}><ChevronRight size={24}/></button>
-            <button className="pad-down" aria-label="Move down" onPointerDown={e => touchStart(e, 'down')} onPointerUp={e => touchEnd(e, 'down')} onPointerCancel={e => touchEnd(e, 'down')}><ChevronDown size={24}/></button>
-            <button className={`pad-run ${running ? 'is-running' : ''}`} aria-label={running ? 'Stop running' : 'Run'} onPointerDown={e => { e.preventDefault(); setRunning(true) }} onPointerUp={e => { e.preventDefault(); setRunning(false) }} onPointerCancel={() => setRunning(false)}><span>➤</span></button>
+            <button className="pad-right" aria-label="Move right" onPointerDown={e => touchStart(e, 'right')} onPointerUp={e => touchEnd(e, 'right')} onPointerCancel={e => touchEnd(e, 'right')} onLostPointerCapture={e => touchEnd(e, 'right')}><ChevronRight size={24}/></button>
+            <button className="pad-down" aria-label="Move down" onPointerDown={e => touchStart(e, 'down')} onPointerUp={e => touchEnd(e, 'down')} onPointerCancel={e => touchEnd(e, 'down')} onLostPointerCapture={e => touchEnd(e, 'down')}><ChevronDown size={24}/></button>
+            <button className={`pad-run ${running ? 'is-running' : ''}`} aria-label="Run" onPointerDown={runTouchStart} onPointerUp={runTouchEnd} onPointerCancel={runTouchEnd} onLostPointerCapture={runTouchEnd}><span>➤</span></button>
           </div>
         </div>
       </section>
