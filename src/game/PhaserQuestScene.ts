@@ -37,6 +37,8 @@ export class PhaserQuestScene extends Phaser.Scene {
   private itemSensors = new Map<string, Phaser.GameObjects.Zone>()
   private particleViews = new Map<Particle, Phaser.GameObjects.Arc>()
   private lastSnapshot = 0
+  private audioContext: AudioContext | null = null
+  private musicInterval: number | null = null
 
   constructor(worldRef: MutableRefObject<QuestWorld>, pausedRef: MutableRefObject<boolean>, onSnapshot: (world: QuestWorld) => void, onReady: (scene: PhaserQuestScene) => void) {
     super({ key: 'PeerCareHealthQuest' })
@@ -55,6 +57,12 @@ export class PhaserQuestScene extends Phaser.Scene {
   }
 
   create() {
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      if (this.musicInterval !== null) window.clearInterval(this.musicInterval)
+      this.musicInterval = null
+      if (this.audioContext) void this.audioContext.close()
+      this.audioContext = null
+    })
     const world = this.worldRef.current
     const mission = getMission(world.missionId)
     const backgroundKey = world.missionId === 'clean-hands' ? 'bathroom' : world.missionId === 'rainbow-snack' ? 'garden' : 'familyBedroom'
@@ -113,11 +121,15 @@ export class PhaserQuestScene extends Phaser.Scene {
     this.pausedRef.current = paused
     if (paused) this.physics.world.pause()
     else this.physics.world.resume()
+    if (paused) void this.audioContext?.suspend()
+    else void this.audioContext?.resume()
   }
 
   startMission() {
     const world = this.worldRef.current
     if (world.started) return
+    this.enableAudio()
+    this.startBackgroundMusic()
     world.started = true
     world.message = getMission(world.missionId).start
     world.messageTime = 4
@@ -148,6 +160,7 @@ export class PhaserQuestScene extends Phaser.Scene {
   direction(direction: Direction) {
     const world = this.worldRef.current
     if (this.pausedRef.current || !this.worldRef.current.started) return
+    const previousStage = world.stage
     if (world.stage === 'wash') {
       const previousStep = world.washStep
       pressDirection(world, direction)
@@ -162,6 +175,7 @@ export class PhaserQuestScene extends Phaser.Scene {
         if (world.washStep > previousStep) this.playGoalFeedback()
       } else world.keys.add(direction)
     } else world.keys.add(direction)
+    if (previousStage !== 'complete' && world.stage === 'complete') this.playCompletionSound()
   }
 
   interact() {
@@ -177,6 +191,60 @@ export class PhaserQuestScene extends Phaser.Scene {
     this.cameras.main.shake(110, 0.0015)
     const goal = getMission(this.worldRef.current.missionId).goal
     emitParticles(this.worldRef.current, goal.x, goal.y - 12, ['#ffe16a', '#ff91a5', '#77db8b', '#73d9f1'], 10)
+  }
+
+  private enableAudio() {
+    if (!this.audioContext) {
+      const AudioContextConstructor = window.AudioContext
+      if (!AudioContextConstructor) return
+      this.audioContext = new AudioContextConstructor()
+    }
+    void this.audioContext.resume()
+  }
+
+  private startBackgroundMusic() {
+    if (this.musicInterval !== null) return
+    const melody = [523, 659, 784, 659, 587, 698, 880, 698]
+    let step = 0
+    const playMusicNote = () => {
+      this.playTone(melody[step % melody.length], .24, 'triangle', .01)
+      if (step % 4 === 0) this.playTone([262, 330, 392, 330][Math.floor(step / 4) % 4], .34, 'sine', .007)
+      step++
+    }
+    playMusicNote()
+    this.musicInterval = window.setInterval(playMusicNote, 380)
+  }
+
+  private playTone(frequency: number, duration: number, type: OscillatorType = 'sine', volume = .05, delay = 0) {
+    const context = this.audioContext
+    if (!context || context.state !== 'running') return
+    const oscillator = context.createOscillator()
+    const gain = context.createGain()
+    const start = context.currentTime + delay
+    oscillator.type = type
+    oscillator.frequency.setValueAtTime(frequency, start)
+    gain.gain.setValueAtTime(volume, start)
+    gain.gain.exponentialRampToValueAtTime(.001, start + duration)
+    oscillator.connect(gain).connect(context.destination)
+    oscillator.start(start)
+    oscillator.stop(start + duration)
+  }
+
+  private playCollectSound() {
+    this.playTone(740, .12, 'sine', .055)
+    this.playTone(990, .18, 'triangle', .045, .09)
+  }
+
+  private playCompletionSound() {
+    this.playTone(523, .3, 'triangle', .055)
+    this.playTone(659, .3, 'triangle', .05, .12)
+    this.playTone(784, .34, 'triangle', .05, .24)
+    this.playTone(1047, .55, 'sine', .045, .38)
+  }
+
+  private playHitSound() {
+    this.playTone(190, .2, 'sawtooth', .07)
+    this.playTone(115, .28, 'triangle', .055, .04)
   }
 
   update(_time: number, deltaMs: number) {
@@ -264,6 +332,7 @@ export class PhaserQuestScene extends Phaser.Scene {
     const item = world.items.find(candidate => candidate.id === id)
     if (!item || item.collected || !world.started || world.stage !== 'collect') return
     item.collected = true
+    this.playCollectSound()
     world.score += 100
     world.player.collectFlash = .5
     const remaining = world.items.filter(candidate => !candidate.collected).length
@@ -282,6 +351,7 @@ export class PhaserQuestScene extends Phaser.Scene {
     const canBeHit = world.stage === 'collect' || (world.stage === 'treat' && world.missionId === 'relative-care')
     if (!world.started || !canBeHit || world.player.invulnerable > 0) return
     world.health -= 1
+    this.playHitSound()
     world.score = Math.max(0, world.score - 25)
     world.player.invulnerable = 1.65
     world.player.damageFlash = .45
