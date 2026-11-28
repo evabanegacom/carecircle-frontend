@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type MutableRefObject, type PointerEvent as ReactPointerEvent } from 'react'
 import Phaser from 'phaser'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, Check, Heart, HeartPulse, Pause, Play, RotateCcw, Sparkles, Timer, PackageCheck } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BadgeCheck, Check, Crosshair, Heart, HeartPulse, Pause, Play, RotateCcw, Sparkles, Timer, PackageCheck } from 'lucide-react'
 import './hospitalRunMission.css'
 
 const WIDTH = 960
@@ -13,30 +13,45 @@ const START_Y = 400
 
 type Controls = { up: boolean; down: boolean; left: boolean; right: boolean; run: boolean }
 type Pack = { id: string; label: string; x: number; y: number; art: string; state: 'available' | 'carried' | 'secured' | 'lost'; carrier: string | null; sprite?: Phaser.GameObjects.Container }
-type Rival = { id: string; name: string; x: number; y: number; speed: number; tint: number; packId: string | null; view?: Phaser.GameObjects.Container }
-type Virus = { id: string; x: number; y: number; speed: number; view?: Phaser.GameObjects.Container }
-type RunState = { started: boolean; stage: 'collect' | 'deliver' | 'complete' | 'failed'; seconds: number; lives: number; secured: string[]; packs: Pack[]; rivals: Rival[]; viruses: Virus[]; playerX: number; playerY: number; zone: string; message: string }
+type Rival = { id: string; name: string; x: number; y: number; speed: number; tint: number; packId: string | null; stunnedFor: number; view?: Phaser.GameObjects.Container }
+type Virus = { id: string; x: number; y: number; speed: number; stunnedFor: number; view?: Phaser.GameObjects.Container }
+type RunState = { started: boolean; stage: 'collect' | 'deliver' | 'complete' | 'failed'; seconds: number; lives: number; ammo: number; weaponFound: boolean; secured: string[]; packs: Pack[]; rivals: Rival[]; viruses: Virus[]; playerX: number; playerY: number; zone: string; message: string }
 
 const packInfo = [
-  { id: 'care-a', label: 'Care pack A', x: 720, y: 338, tint: 0x66d5ee, art: 'care-bottle' },
-  { id: 'care-b', label: 'Care pack B', x: 1050, y: 476, tint: 0xffc767, art: 'care-blister' },
-  { id: 'care-c', label: 'Care pack C', x: 1660, y: 322, tint: 0x9add8c, art: 'care-liquid' },
-  { id: 'care-d', label: 'Care pack D', x: 2370, y: 472, tint: 0xd0a4ff, art: 'care-patch' },
-  { id: 'care-e', label: 'Care pack E', x: 3130, y: 286, tint: 0xff9dad, art: 'care-inhaler' },
+  { id: 'care-a', label: 'Care pack A', x: 590, y: 400, tint: 0x66d5ee, art: 'care-bottle' },
+  { id: 'care-b', label: 'Care pack B', x: 1190, y: 305, tint: 0xffc767, art: 'care-blister' },
+  { id: 'care-c', label: 'Care pack C', x: 2050, y: 430, tint: 0x9add8c, art: 'care-liquid' },
+  { id: 'care-d', label: 'Care pack D', x: 2600, y: 430, tint: 0xd0a4ff, art: 'care-patch' },
+  { id: 'care-e', label: 'Care pack E', x: 3380, y: 320, tint: 0xff9dad, art: 'care-inhaler' },
 ]
+
+function routeCenter(x: number) {
+  const bends = [
+    { start: 0, end: 760, from: 400, to: 400 },
+    { start: 760, end: 970, from: 400, to: 305 },
+    { start: 970, end: 1640, from: 305, to: 305 },
+    { start: 1640, end: 1900, from: 305, to: 430 },
+    { start: 1900, end: 2720, from: 430, to: 430 },
+    { start: 2720, end: 2990, from: 430, to: 320 },
+    { start: 2990, end: LEVEL_LENGTH, from: 320, to: 320 },
+  ]
+  const segment = bends.find(item => x <= item.end) ?? bends[bends.length - 1]
+  const t = Phaser.Math.Clamp((x - segment.start) / (segment.end - segment.start), 0, 1)
+  return Phaser.Math.Linear(segment.from, segment.to, t)
+}
 
 function makeRunState(): RunState {
   return {
-    started: false, stage: 'collect', seconds: TIME_LIMIT, lives: 3, secured: [],
+    started: false, stage: 'collect', seconds: TIME_LIMIT, lives: 3, ammo: 0, weaponFound: false, secured: [],
     packs: packInfo.map(pack => ({ ...pack, state: 'available', carrier: null })),
     rivals: [
-      { id: 'aya', name: 'AYA', x: START_X, y: 325, speed: 166, tint: 0x42a798, packId: null },
-      { id: 'noah', name: 'NOAH', x: START_X, y: 468, speed: 170, tint: 0xed9b42, packId: null },
+      { id: 'aya', name: 'AYA', x: START_X, y: 325, speed: 166, tint: 0x42a798, packId: null, stunnedFor: 0 },
+      { id: 'noah', name: 'NOAH', x: START_X, y: 468, speed: 170, tint: 0xed9b42, packId: null, stunnedFor: 0 },
     ],
     viruses: [
-      { id: 'germ-a', x: 1020, y: 468, speed: 72 },
-      { id: 'germ-b', x: 2180, y: 275, speed: 80 },
-      { id: 'germ-c', x: 3150, y: 455, speed: 88 },
+      { id: 'germ-a', x: 1020, y: 305, speed: 72, stunnedFor: 0 },
+      { id: 'germ-b', x: 2180, y: 430, speed: 80, stunnedFor: 0 },
+      { id: 'germ-c', x: 3150, y: 320, speed: 88, stunnedFor: 0 },
     ],
     playerX: START_X, playerY: START_Y, zone: 'ADMISSIONS', message: 'Collect the care packs, beat Aya and Noah, and dodge the three chasing viruses.',
   }
@@ -49,10 +64,13 @@ class HospitalRunScene extends Phaser.Scene {
   private onUpdate: (state: RunState) => void
   private onReady: (scene: HospitalRunScene) => void
   private player!: Phaser.GameObjects.Sprite
+  private foamPickup!: Phaser.GameObjects.Container
   private lastSnapshot = 0
   private elapsedSeconds = 0
   private interactionWasDown = false
+  private fireWasDown = false
   private virusInvulnerability = 0
+  private facingX = 1
 
   constructor(stateRef: MutableRefObject<RunState>, controlsRef: MutableRefObject<Controls>, heldKeysRef: MutableRefObject<Set<string>>, onUpdate: (state: RunState) => void, onReady: (scene: HospitalRunScene) => void) {
     super({ key: 'PeerCareHospitalRun' })
@@ -73,15 +91,17 @@ class HospitalRunScene extends Phaser.Scene {
   create() {
     this.elapsedSeconds = 0
     this.interactionWasDown = false
+    this.fireWasDown = false
     this.virusInvulnerability = 0
+    this.facingX = 1
     this.lastSnapshot = 0
     this.stateRef.current = makeRunState()
     const state = this.stateRef.current
     this.drawHospital()
-    this.add.image(FINISH_X + 150, 410, 'nia-bed').setDisplaySize(238, 159).setDepth(5)
+    this.add.image(FINISH_X + 150, 340, 'nia-bed').setDisplaySize(238, 159).setDepth(5)
     this.add.text(FINISH_X + 65, 244, "NIA'S RECOVERY ROOM", { fontFamily: 'system-ui', fontSize: '20px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#246e81', padding: { x: 15, y: 9 } }).setDepth(2)
-    this.add.rectangle(FINISH_X + 140, 463, 250, 7, 0x4c8d91).setDepth(1)
-    this.add.text(FINISH_X + 25, 489, "Bring all five sealed care packs to Nia's nurse", { fontFamily: 'system-ui', fontSize: '13px', color: '#f7ffff', backgroundColor: '#214e70', padding: { x: 10, y: 7 } }).setDepth(2)
+    this.add.rectangle(FINISH_X + 140, 320, 250, 7, 0x4c8d91).setDepth(1)
+    this.add.text(FINISH_X + 25, 410, "Bring all five sealed care packs to Nia's nurse", { fontFamily: 'system-ui', fontSize: '13px', color: '#f7ffff', backgroundColor: '#214e70', padding: { x: 10, y: 7 } }).setDepth(2)
 
     state.packs.forEach((pack, index) => {
       const view = this.add.container(pack.x, pack.y).setDepth(pack.y + 10)
@@ -92,6 +112,16 @@ class HospitalRunScene extends Phaser.Scene {
       this.tweens.add({ targets: view, y: pack.y - 6, duration: 700 + index * 75, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
       pack.sprite = view
     })
+
+    const foamX = 1470
+    const foamY = routeCenter(foamX)
+    this.foamPickup = this.add.container(foamX, foamY).setDepth(foamY + 15)
+    this.foamPickup.add(this.add.ellipse(0, 13, 58, 18, 0x2d7891, .2))
+    this.foamPickup.add(this.add.circle(0, 0, 27, 0x86d8df, .23).setStrokeStyle(2, 0x4295a4, .8))
+    this.foamPickup.add(this.add.rectangle(0, 0, 34, 20, 0x43b9bd).setStrokeStyle(3, 0xf4ffff))
+    this.foamPickup.add(this.add.rectangle(18, -2, 13, 8, 0x33758b).setStrokeStyle(2, 0xf4ffff))
+    this.foamPickup.add(this.add.text(0, 31, 'FOAM SPRAYER', { fontFamily: 'system-ui', fontSize: '9px', fontStyle: 'bold', color: '#245b69', backgroundColor: '#efffff', padding: { x: 6, y: 3 } }).setOrigin(.5))
+    this.tweens.add({ targets: this.foamPickup, y: foamY - 5, duration: 620, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
 
     state.rivals.forEach(rival => { rival.view = this.makeRival(rival) })
     state.viruses.forEach(virus => { virus.view = this.makeVirus(virus) })
@@ -129,14 +159,64 @@ class HospitalRunScene extends Phaser.Scene {
         this.add.rectangle(x, 127, 100, 4, zone.stripe).setDepth(-3)
       }
     })
-    for (const x of [980, 1960, 2900]) {
-      this.add.rectangle(x, 355, 14, 330, 0x8495a5, .5).setDepth(-1)
-      this.add.text(x, 215, '>', { fontFamily: 'system-ui', fontSize: '46px', color: '#54889b' }).setOrigin(.5).setDepth(3)
+    this.drawWindingRoute()
+    for (const [x, label] of [[980, 'CONSULT'], [1960, 'PHARMACY'], [2900, 'RECOVERY']] as const) {
+      const center = routeCenter(x)
+      this.add.rectangle(x - 82, center - 102, 9, 26, 0x7696a0).setDepth(1)
+      this.add.rectangle(x + 82, center - 102, 9, 26, 0x7696a0).setDepth(1)
+      this.add.text(x, center - 104, label, { fontFamily: 'system-ui', fontSize: '9px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#507a88', padding: { x: 6, y: 4 } }).setOrigin(.5).setDepth(3)
     }
     this.drawRoomLandmarks()
     this.add.rectangle(FINISH_X, 353, 10, 340, 0xffffff, .75).setDepth(-1)
     this.add.rectangle(START_X + 80, 365, 8, 320, 0xf1b75f, .86).setStrokeStyle(2, 0xfff5c9).setDepth(4)
     this.add.text(START_X + 78, 232, 'START', { fontFamily: 'system-ui', fontSize: '15px', fontStyle: 'bold', color: '#ffffff', backgroundColor: '#bd6a48', padding: { x: 12, y: 7 } }).setOrigin(.5).setDepth(5)
+  }
+
+  private drawWindingRoute() {
+    const floor = this.add.graphics().setDepth(-4)
+    const segments = [
+      { x: 0, y: 400, w: 850, h: 184, color: 0xf6fbf5 },
+      { x: 900, y: 305, w: 850, h: 176, color: 0xf4f8ff },
+      { x: 1840, y: 430, w: 1010, h: 184, color: 0xf6fff4 },
+      { x: 2940, y: 320, w: 960, h: 180, color: 0xfff8ef },
+    ]
+    for (const segment of segments) {
+      floor.fillStyle(segment.color, 1)
+      floor.fillRoundedRect(segment.x, segment.y - segment.h / 2, segment.w, segment.h, 28)
+      floor.lineStyle(4, 0xffffff, .95)
+      floor.strokeRoundedRect(segment.x, segment.y - segment.h / 2, segment.w, segment.h, 28)
+      floor.lineStyle(2, 0x9cb8bb, .42)
+      floor.strokeRoundedRect(segment.x + 8, segment.y - segment.h / 2 + 8, segment.w - 16, segment.h - 16, 22)
+    }
+    for (const bend of [
+      { x: 830, y: 350, r: 125, color: 0xf6fbf5 },
+      { x: 1770, y: 368, r: 142, color: 0xf4f8ff },
+      { x: 2860, y: 375, r: 145, color: 0xf6fff4 },
+    ]) {
+      floor.fillStyle(bend.color, 1)
+      floor.fillCircle(bend.x, bend.y, bend.r)
+      floor.lineStyle(4, 0xffffff, .95)
+      floor.strokeCircle(bend.x, bend.y, bend.r)
+      floor.lineStyle(2, 0x9cb8bb, .42)
+      floor.strokeCircle(bend.x, bend.y, bend.r - 9)
+    }
+    // Room labels and door markers make the turns feel like a connected hospital, not a track.
+    for (const [x, y, label, tint] of [
+      [440, 224, 'TRIAGE OFFICE', '#397c88'],
+      [1180, 205, 'CONSULT ROOM 02', '#6076a6'],
+      [1540, 405, 'NURSE STATION', '#6076a6'],
+      [2110, 290, 'SUPPLY PHARMACY', '#568b68'],
+      [2570, 525, 'TREATMENT ROOM', '#568b68'],
+      [3280, 205, 'RECOVERY WARD', '#bd8159'],
+    ] as const) {
+      this.add.text(x, y, label, { fontFamily: 'system-ui', fontSize: '11px', fontStyle: 'bold', color: '#ffffff', backgroundColor: tint, padding: { x: 9, y: 6 } }).setOrigin(.5).setDepth(4)
+    }
+    // Repeating tile markers bend with the route and make its direction easy to read.
+    for (let x = 100; x < LEVEL_LENGTH - 80; x += 135) {
+      const y = routeCenter(x)
+      const dash = this.add.rectangle(x, y, 24, 3, 0x8caeb1, .45).setDepth(-3)
+      dash.setAngle(x > 760 && x < 970 || x > 1640 && x < 1900 || x > 2720 && x < 2990 ? -25 : 0)
+    }
   }
 
   private drawRoomLandmarks() {
@@ -248,6 +328,38 @@ class HospitalRunScene extends Phaser.Scene {
   startRun() { this.stateRef.current.started = true; this.stateRef.current.message = 'Aya and Noah are racing for the packs. Dodge the three viruses while you chase them!'; this.onUpdate(this.stateRef.current) }
   setPaused(paused: boolean) { if (paused) this.scene.pause(); else this.scene.resume() }
   reset() { this.scene.restart() }
+  shoot() {
+    const state = this.stateRef.current
+    if (!state.started || !state.weaponFound || state.ammo <= 0) return
+    const targets = [
+      ...state.rivals.map(rival => ({ kind: 'rival' as const, item: rival, x: rival.x, y: rival.y - 35 })),
+      ...state.viruses.map(virus => ({ kind: 'virus' as const, item: virus, x: virus.x, y: virus.y })),
+    ].filter(target => (target.x - this.player.x) * this.facingX > 0 && Math.abs(target.x - this.player.x) < 330 && Math.abs(target.y - (this.player.y - 35)) < 115)
+      .sort((a, b) => Math.hypot(a.x - this.player.x, a.y - this.player.y) - Math.hypot(b.x - this.player.x, b.y - this.player.y))
+    const target = targets[0]
+    if (!target) { state.message = 'No chaser in range. Save your foam charge and keep moving.'; this.onUpdate(state); return }
+    state.ammo -= 1
+    target.item.stunnedFor = 2.4
+    target.item.view?.setAlpha(.52)
+    if (target.kind === 'rival' && target.item.packId) {
+      const pack = state.packs.find(item => item.id === target.item.packId)
+      if (pack) {
+        pack.state = 'available'
+        pack.carrier = null
+        pack.sprite?.setPosition(target.item.x, target.item.y - 5).setVisible(true).setDepth(target.item.y + 10)
+      }
+      target.item.packId = null
+    }
+    const foam = this.add.circle(this.player.x + this.facingX * 35, this.player.y - 35, 6, 0xb7f4ff).setStrokeStyle(2, 0x55bdcf).setDepth(700)
+    this.tweens.add({ targets: foam, x: target.x, y: target.y, alpha: 0, scale: .45, duration: 170, onComplete: () => foam.destroy() })
+    const splash = this.add.circle(target.x, target.y, 10, 0xb7f4ff, .85).setDepth(690)
+    this.tweens.add({ targets: splash, scale: 3.1, alpha: 0, duration: 360, onComplete: () => splash.destroy() })
+    state.message = target.kind === 'rival'
+      ? `${target.item.name} is stuck in foam and dropped the pack! ${state.ammo} charge${state.ammo === 1 ? '' : 's'} left.`
+      : `Virus slowed by foam! ${state.ammo} charge${state.ammo === 1 ? '' : 's'} left.`
+    this.cameras.main.shake(90, .0015)
+    this.onUpdate(state)
+  }
   interact() {
     const state = this.stateRef.current
     if (state.stage === 'failed' || state.stage === 'complete' || !state.started) return
@@ -295,13 +407,19 @@ class HospitalRunScene extends Phaser.Scene {
     const down = control.down || keys.has('arrowdown') || keys.has('s')
     const running = control.run || keys.has('shift') || keys.has(' ')
     const interactDown = keys.has('e')
+    const fireDown = keys.has('f')
     if (interactDown && !this.interactionWasDown) this.interact()
+    if (fireDown && !this.fireWasDown) this.shoot()
     this.interactionWasDown = interactDown
+    this.fireWasDown = fireDown
     let dx = Number(right) - Number(left); let dy = Number(down) - Number(up)
     if (dx && dy) { dx *= .7071; dy *= .7071 }
     const speed = running ? 190 : 178
-    this.player.x = Phaser.Math.Clamp(this.player.x + dx * speed * dt, 38, LEVEL_LENGTH - 35)
-    this.player.y = Phaser.Math.Clamp(this.player.y + dy * speed * dt, 270, 495)
+    const nextX = Phaser.Math.Clamp(this.player.x + dx * speed * dt, 38, LEVEL_LENGTH - 35)
+    const routeY = routeCenter(nextX)
+    this.player.x = nextX
+    this.player.y = Phaser.Math.Clamp(this.player.y + dy * speed * dt, routeY - 76, routeY + 76)
+    if (dx) this.facingX = Math.sign(dx)
     state.playerX = this.player.x
     state.playerY = this.player.y
     this.player.setFlipX(dx < 0).setDepth(this.player.y + 20)
@@ -320,13 +438,28 @@ class HospitalRunScene extends Phaser.Scene {
       }
     }
 
+    if (!state.weaponFound && Math.hypot(this.player.x - this.foamPickup.x, this.player.y - this.foamPickup.y) < 52) {
+      state.weaponFound = true
+      state.ammo = 4
+      this.foamPickup.setVisible(false)
+      state.message = 'Foam sprayer found! Press F or tap FIRE to slow a virus or make a rival drop a pack.'
+    }
+
     for (const rival of state.rivals) {
       if (state.stage === 'deliver') continue
+      if (rival.stunnedFor > 0) {
+        rival.stunnedFor = Math.max(0, rival.stunnedFor - dt)
+        rival.view?.setAlpha(rival.stunnedFor > 0 ? .52 : 1)
+        rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - 76, routeCenter(rival.x) + 76)
+        rival.view?.setPosition(rival.x, rival.y)
+        continue
+      }
       if (!rival.packId) {
         const target = state.packs.filter(pack => pack.state === 'available').sort((a, b) => Math.hypot(a.x - rival.x, a.y - rival.y) - Math.hypot(b.x - rival.x, b.y - rival.y))[0]
-        if (!target) { rival.x += rival.speed * dt; rival.view?.setPosition(rival.x, rival.y); continue }
+        if (!target) { rival.x += rival.speed * dt; rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - 76, routeCenter(rival.x) + 76); rival.view?.setPosition(rival.x, rival.y); continue }
         const rx = target.x - rival.x; const ry = target.y - rival.y; const length = Math.max(1, Math.hypot(rx, ry))
         rival.x += rx / length * rival.speed * dt; rival.y += ry / length * rival.speed * dt
+        rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - 76, routeCenter(rival.x) + 76)
         if (length < 35) {
           target.state = 'carried'; target.carrier = rival.id; rival.packId = target.id
           if (target.sprite) this.tweens.killTweensOf(target.sprite)
@@ -348,11 +481,16 @@ class HospitalRunScene extends Phaser.Scene {
     this.virusInvulnerability = Math.max(0, this.virusInvulnerability - dt)
     this.player.setAlpha(this.virusInvulnerability > 0 && Math.floor(this.elapsedSeconds * 12) % 2 === 0 ? .4 : 1)
     for (const virus of state.viruses) {
+      if (virus.stunnedFor > 0) {
+        virus.stunnedFor = Math.max(0, virus.stunnedFor - dt)
+        virus.view?.setAlpha(virus.stunnedFor > 0 ? .52 : 1)
+        continue
+      }
       const vx = this.player.x - virus.x
       const vy = this.player.y - virus.y
       const distance = Math.max(1, Math.hypot(vx, vy))
       virus.x += vx / distance * virus.speed * dt
-      virus.y += vy / distance * virus.speed * dt
+      virus.y = Phaser.Math.Clamp(virus.y + vy / distance * virus.speed * dt, routeCenter(virus.x) - 76, routeCenter(virus.x) + 76)
       virus.view?.setPosition(virus.x, virus.y).setDepth(virus.y + 30)
       if (distance < 51 && this.virusInvulnerability <= 0) {
         state.lives = Math.max(0, state.lives - 1)
@@ -375,7 +513,7 @@ class HospitalRunScene extends Phaser.Scene {
   }
 }
 
-type SceneApi = { startRun: () => void; setPaused: (paused: boolean) => void; interact: () => void; reset: () => void }
+type SceneApi = { startRun: () => void; setPaused: (paused: boolean) => void; interact: () => void; shoot: () => void; reset: () => void }
 type Props = { onBack: () => void; onComplete: () => void }
 
 export default function HospitalRunMission({ onBack, onComplete }: Props) {
@@ -403,7 +541,7 @@ export default function HospitalRunMission({ onBack, onComplete }: Props) {
       scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
       physics: { default: 'arcade', arcade: { debug: false, gravity: { x: 0, y: 0 } } },
       render: { antialias: true, roundPixels: true }, scene: [new HospitalRunScene(stateRef, controlsRef, heldKeysRef, next => setState({ ...next, packs: next.packs.map(pack => ({ ...pack, sprite: undefined })), rivals: next.rivals.map(rival => ({ ...rival, view: undefined })), viruses: next.viruses.map(virus => ({ ...virus, view: undefined })) }), scene => {
-        sceneRef.current = { startRun: () => scene.startRun(), setPaused: pausedState => scene.setPaused(pausedState), interact: () => scene.interact(), reset: () => scene.reset() }
+        sceneRef.current = { startRun: () => scene.startRun(), setPaused: pausedState => scene.setPaused(pausedState), interact: () => scene.interact(), shoot: () => scene.shoot(), reset: () => scene.reset() }
         setSceneReady(true)
       })],
     })
@@ -417,7 +555,7 @@ export default function HospitalRunMission({ onBack, onComplete }: Props) {
     const down = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
       if (!stateRef.current.started) return
-      if (key in directions || key === 'e') event.preventDefault()
+      if (key in directions || key === 'e' || key === 'f') event.preventDefault()
       heldKeysRef.current.add(key)
     }
     const up = (event: KeyboardEvent) => { heldKeysRef.current.delete(event.key.toLowerCase()) }
@@ -444,20 +582,20 @@ export default function HospitalRunMission({ onBack, onComplete }: Props) {
   return <section className="hospital-run-overlay" aria-label="Hospital Supply Run">
     <div className="hospital-run-shell">
       <header className="hospital-run-topbar"><button className="hospital-back" onClick={onBack}><ArrowLeft size={17}/> Back to missions</button><span className="hospital-run-brand"><HeartPulse size={16}/> PEERCARE HEALTH QUEST</span><span className="hospital-level">LEVEL 04 | HOSPITAL RUN</span></header>
-      <div className="hospital-run-heading"><div><span>THE LONG WAY TO NIA</span><h1>Hospital Supply Run</h1><p>Collect all five care packs and deliver them to Nia's nurse before time runs out. If you fail, Nia may die. Beat Aya and Noah, recover stolen packs, and dodge the viruses with your three lives.</p></div><div className="hospital-story-chip"><PackageCheck size={19}/><span><b>Two human rivals + three viruses</b><small>Race for supplies while staying clear of germs</small></span></div></div>
+      <div className="hospital-run-heading"><div><span>THE LONG WAY TO NIA</span><h1>Hospital Supply Run</h1><p>Find five care packs and deliver them to Nia before time runs out. She may die if you fail. Beat Aya and Noah, dodge viruses, and use the foam sprayer to stun a chaser.</p></div><div className="hospital-story-chip"><PackageCheck size={19}/><span><b>Two human rivals + three viruses</b><small>Race for supplies while staying clear of germs</small></span></div></div>
       <section className="hospital-game-card" aria-label="Hospital supply race">
         <div className="hospital-game-hud"><div className="hospital-hud-title"><HeartPulse size={18}/><span><b>CARE PACKS</b><small>{state.stage === 'deliver' || state.stage === 'complete' ? 'All supplies secured' : 'Secure all five'}</small></span></div><div className="hospital-pack-track" aria-label={`${state.secured.length} of five care packs secured`}>{packInfo.map((pack, index) => <span className={state.secured.includes(pack.id) ? 'is-secured' : ''} key={pack.id}><i>{state.secured.includes(pack.id) ? <Check size={13}/> : String.fromCharCode(65 + index)}</i></span>)}</div><div className="hospital-virus-lives" aria-label={`${state.lives} lives remaining`}><span>AVOID VIRUSES</span>{[0, 1, 2].map(index => <Heart key={index} size={15} fill={index < state.lives ? 'currentColor' : 'none'} className={index < state.lives ? 'life-active' : 'life-lost'}/>)}</div><div className={`hospital-timer ${state.seconds < 20 ? 'is-urgent' : ''}`}><Timer size={15}/>{Math.floor(state.seconds / 60)}:{String(Math.floor(state.seconds % 60)).padStart(2, '0')}</div><button className="hospital-pause" disabled={!sceneReady || !state.started || state.stage === 'complete' || state.stage === 'failed'} onClick={() => setPaused(value => !value)} aria-label={paused ? 'Resume mission' : 'Pause mission'}>{paused ? <Play size={16}/> : <Pause size={16}/>}</button></div>
         <div className="hospital-stage"><div ref={mountRef} className="hospital-phaser"/>
           <div className="hospital-zone-chip"><span/>{state.zone}</div>
-          <div className="hospital-mission-brief"><b>MISSION</b><span>Get all 5 packs to Nia's nurse before time runs out. Nia may die if you fail. You have 3 lives—avoid viruses.</span></div>
+          <div className="hospital-mission-brief"><b>MISSION</b><span>Get 5 packs to Nia before time runs out. She may die if you fail. 3 lives; avoid viruses. Foam sprayer: 4 shots to stun chasers.</span></div>
           {state.stage === 'deliver' && <div className="hospital-deliver-chip"><BadgeCheck size={16}/> All packs secured | reach the recovery room</div>}
           {nearbyThief && <div className="hospital-reclaim-prompt" role="status"><b>{nearbyThief.name} has a care pack!</b><span>PRESS E / TAKE IT BACK</span></div>}
           {(state.stage === 'failed' || state.stage === 'complete') && <div className="hospital-result-scrim"><div className={`hospital-result-card ${state.stage === 'complete' ? 'is-win' : ''}`}><span className="hospital-result-icon">{state.stage === 'complete' ? <Sparkles size={28}/> : <HeartPulse size={28}/>}</span><small>{state.stage === 'complete' ? 'RACE WON' : 'MISSION LOST'}</small><h2>{state.stage === 'complete' ? 'You reached Nia in time!' : 'Nia needs urgent help'}</h2><p>{state.stage === 'complete' ? 'You beat Aya and Noah, recovered all five sealed care packs, and got them to Nia’s nurse. The care team can take it from here.' : state.message}</p>{state.stage === 'complete' ? <div className="hospital-reward"><Sparkles size={17}/><b>+150 XP</b><span>Care Team Champion</span></div> : <button className="hospital-action" onClick={restart}><RotateCcw size={16}/> Try the race again</button>}<button className="hospital-return" onClick={onBack}>{state.stage === 'complete' ? 'Return to missions' : 'Back to missions'}</button></div></div>}
-          {!state.started && state.stage !== 'failed' && state.stage !== 'complete' && <div className="hospital-start-scrim"><div className="hospital-start-card"><span className="hospital-start-icon"><PackageCheck size={25}/></span><small>THREE-WAY RACE / VIRUS CHASE</small><h2>Get the supplies to Nia first.</h2><p>You, Aya, and Noah start together. Five marked supplies are scattered through admissions, the corridor, pharmacy, and recovery ward. Beat them there, recover any pack they steal, and dodge the three viruses chasing you. You have three lives.</p><div className="hospital-key-hint"><span>W A S D / ARROWS</span> Move <i>|</i><span>SHIFT</span> Run <i>|</i><span>E</span> Take back</div><button className="hospital-action" onClick={start} disabled={!sceneReady}><Play size={16} fill="currentColor"/>{sceneReady ? ' Start the supply run' : ' Preparing game…'}</button><button className="hospital-return" onClick={onBack}>Back to missions</button></div></div>}
+          {!state.started && state.stage !== 'failed' && state.stage !== 'complete' && <div className="hospital-start-scrim"><div className="hospital-start-card"><span className="hospital-start-icon"><PackageCheck size={25}/></span><small>HOSPITAL ROOMS / RIVAL RACE / VIRUS CHASE</small><h2>Get the supplies to Nia first.</h2><p>Follow the winding route through hospital offices. Collect five packs and reach Nia's nurse before time runs out; she may die if you fail. Beat Aya and Noah, recover stolen packs, and dodge the three viruses. You have three lives. Find the four-charge foam sprayer to briefly stun a chaser.</p><div className="hospital-key-hint"><span>W A S D / ARROWS</span> Move <i>|</i><span>SHIFT</span> Run <i>|</i><span>E</span> Take back <i>|</i><span>F</span> Fire foam</div><button className="hospital-action" onClick={start} disabled={!sceneReady}><Play size={16} fill="currentColor"/>{sceneReady ? ' Start the supply run' : ' Preparing game…'}</button><button className="hospital-return" onClick={onBack}>Back to missions</button></div></div>}
           {paused && <div className="hospital-pause-scrim"><div><Pause size={25}/><h2>Race paused</h2><p>Your position and supplies are safe.</p><button className="hospital-action" onClick={() => setPaused(false)}><Play size={16}/> Resume race</button></div></div>}
           {state.started && <div className="hospital-race-message" role="status">{state.message}</div>}
         </div>
-        <div className="hospital-controls"><div className="hospital-desktop-hint"><span>W A S D / ARROWS</span> move <i>|</i><span>SHIFT</span> run</div><div className="hospital-mobile-pad" aria-label="Touch movement controls"><button className="pad-up" aria-label="Move up" onPointerDown={event => press(event, 'up', true)} onPointerUp={event => press(event, 'up', false)} onPointerCancel={event => press(event, 'up', false)} onLostPointerCapture={event => press(event, 'up', false)}><ArrowUp size={20}/></button><button className="pad-left" aria-label="Move left" onPointerDown={event => press(event, 'left', true)} onPointerUp={event => press(event, 'left', false)} onPointerCancel={event => press(event, 'left', false)} onLostPointerCapture={event => press(event, 'left', false)}><ArrowLeft size={20}/></button><span className="pad-center">*</span><button className="pad-right" aria-label="Move right" onPointerDown={event => press(event, 'right', true)} onPointerUp={event => press(event, 'right', false)} onPointerCancel={event => press(event, 'right', false)} onLostPointerCapture={event => press(event, 'right', false)}><ArrowRight size={20}/></button><button className="pad-down" aria-label="Move down" onPointerDown={event => press(event, 'down', true)} onPointerUp={event => press(event, 'down', false)} onPointerCancel={event => press(event, 'down', false)} onLostPointerCapture={event => press(event, 'down', false)}><ArrowDown size={20}/></button><button className="pad-run" aria-label="Run" onPointerDown={event => press(event, 'run', true)} onPointerUp={event => press(event, 'run', false)} onPointerCancel={event => press(event, 'run', false)} onLostPointerCapture={event => press(event, 'run', false)}>RUN</button></div><button className={`hospital-interact ${nearbyThief ? 'is-ready' : ''}`} onClick={() => sceneRef.current?.interact()} disabled={!state.started || state.stage !== 'collect'}>E <span>{nearbyThief ? 'Take the stolen pack back!' : 'Get close to a rival to recover a pack'}</span></button><div className="hospital-progress-summary"><span>{state.stage === 'deliver' ? 'Now reach Nia’s nurse' : `${state.secured.length} / ${packInfo.length} care packs`}</span><div><i style={{ width: `${progressPercent}%` }}/></div></div></div>
+        <div className="hospital-controls"><div className="hospital-desktop-hint"><span>W A S D / ARROWS</span> move <i>|</i><span>SHIFT</span> run <i>|</i><span>F</span> fire</div><div className="hospital-mobile-pad" aria-label="Touch movement controls"><button className="pad-up" aria-label="Move up" onPointerDown={event => press(event, 'up', true)} onPointerUp={event => press(event, 'up', false)} onPointerCancel={event => press(event, 'up', false)} onLostPointerCapture={event => press(event, 'up', false)}><ArrowUp size={20}/></button><button className="pad-left" aria-label="Move left" onPointerDown={event => press(event, 'left', true)} onPointerUp={event => press(event, 'left', false)} onPointerCancel={event => press(event, 'left', false)} onLostPointerCapture={event => press(event, 'left', false)}><ArrowLeft size={20}/></button><span className="pad-center">*</span><button className="pad-right" aria-label="Move right" onPointerDown={event => press(event, 'right', true)} onPointerUp={event => press(event, 'right', false)} onPointerCancel={event => press(event, 'right', false)} onLostPointerCapture={event => press(event, 'right', false)}><ArrowRight size={20}/></button><button className="pad-down" aria-label="Move down" onPointerDown={event => press(event, 'down', true)} onPointerUp={event => press(event, 'down', false)} onPointerCancel={event => press(event, 'down', false)} onLostPointerCapture={event => press(event, 'down', false)}><ArrowDown size={20}/></button><button className="pad-run" aria-label="Run" onPointerDown={event => press(event, 'run', true)} onPointerUp={event => press(event, 'run', false)} onPointerCancel={event => press(event, 'run', false)} onLostPointerCapture={event => press(event, 'run', false)}>RUN</button></div><button className="hospital-shoot" onClick={() => sceneRef.current?.shoot()} disabled={!state.started || !state.weaponFound || state.ammo <= 0} aria-label={state.weaponFound ? `Fire foam sprayer, ${state.ammo} shots left` : 'Find the foam sprayer'}><Crosshair size={17}/><span>{state.weaponFound ? `FIRE · ${state.ammo}` : 'FIND SPRAYER'}</span></button><button className={`hospital-interact ${nearbyThief ? 'is-ready' : ''}`} onClick={() => sceneRef.current?.interact()} disabled={!state.started || state.stage !== 'collect'}>E <span>{nearbyThief ? 'Take the stolen pack back!' : 'Recover a stolen pack'}</span></button><div className="hospital-progress-summary"><span>{state.stage === 'deliver' ? 'Now reach Nia’s nurse' : `${state.secured.length} / ${packInfo.length} care packs`}</span><div><i style={{ width: `${progressPercent}%` }}/></div></div></div>
       </section>
       <footer className="hospital-run-footer">Aya and Noah are after the same supplies. Get each pack to Nia’s nurse before they can run it out of reach.</footer>
     </div>
