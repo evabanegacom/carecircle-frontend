@@ -5,17 +5,18 @@ import { interactWithGoal, pressDirection } from './game/mission'
 import { createWorld, getMission, MISSIONS, type MissionId } from './game/scene'
 import { snapshot } from './game/world'
 import { createQuestPhaserGame, type PhaserQuestScene } from './game/PhaserQuestScene'
+import HospitalRunMission from './HospitalRunMission'
 import './healthQuest.css'
 
-type Progress = { xp: number; cleanHandsBadge: boolean; nextMissionUnlocked: boolean; relativeCareUnlocked: boolean }
+type Progress = { xp: number; cleanHandsBadge: boolean; nextMissionUnlocked: boolean; relativeCareUnlocked: boolean; hospitalRunUnlocked: boolean; hospitalRunComplete: boolean }
 const PROGRESS_KEY = 'peercare-health-quest-progress-v1'
 const directionArrow: Record<Direction, string> = { up: '↑', down: '↓', left: '←', right: '→' }
 
 function readProgress(): Progress {
   try {
     const saved = JSON.parse(localStorage.getItem(PROGRESS_KEY) || 'null')
-    return { xp: Math.max(0, Number(saved?.xp) || 0), cleanHandsBadge: Boolean(saved?.cleanHandsBadge), nextMissionUnlocked: Boolean(saved?.nextMissionUnlocked), relativeCareUnlocked: Boolean(saved?.relativeCareUnlocked) }
-  } catch { return { xp: 0, cleanHandsBadge: false, nextMissionUnlocked: false, relativeCareUnlocked: false } }
+    return { xp: Math.max(0, Number(saved?.xp) || 0), cleanHandsBadge: Boolean(saved?.cleanHandsBadge), nextMissionUnlocked: Boolean(saved?.nextMissionUnlocked), relativeCareUnlocked: Boolean(saved?.relativeCareUnlocked), hospitalRunUnlocked: Boolean(saved?.hospitalRunUnlocked), hospitalRunComplete: Boolean(saved?.hospitalRunComplete) }
+  } catch { return { xp: 0, cleanHandsBadge: false, nextMissionUnlocked: false, relativeCareUnlocked: false, hospitalRunUnlocked: false, hospitalRunComplete: false } }
 }
 
 export default function HealthQuest({ back }: { back: () => void }) {
@@ -30,6 +31,8 @@ export default function HealthQuest({ back }: { back: () => void }) {
   const [paused, setPaused] = useState(false)
   const [running, setRunning] = useState(false)
   const [progress, setProgress] = useState<Progress>(readProgress)
+  const [hospitalRunOpen, setHospitalRunOpen] = useState(false)
+  const hospitalWasPausedRef = useRef(false)
 
   const changePaused = (next: boolean) => {
     pausedRef.current = next
@@ -66,7 +69,7 @@ export default function HealthQuest({ back }: { back: () => void }) {
     if (game.complete && !rewardAppliedRef.current) {
       rewardAppliedRef.current = true
       setProgress(current => {
-        const updated = { xp: current.xp + 150, cleanHandsBadge: current.cleanHandsBadge || selectedMission === 'clean-hands', nextMissionUnlocked: current.nextMissionUnlocked || selectedMission === 'clean-hands', relativeCareUnlocked: current.relativeCareUnlocked || selectedMission === 'rainbow-snack' }
+        const updated = { ...current, xp: current.xp + 150, cleanHandsBadge: current.cleanHandsBadge || selectedMission === 'clean-hands', nextMissionUnlocked: current.nextMissionUnlocked || selectedMission === 'clean-hands', relativeCareUnlocked: current.relativeCareUnlocked || selectedMission === 'rainbow-snack', hospitalRunUnlocked: current.hospitalRunUnlocked || selectedMission === 'relative-care' }
         localStorage.setItem(PROGRESS_KEY, JSON.stringify(updated))
         return updated
       })
@@ -185,6 +188,21 @@ export default function HealthQuest({ back }: { back: () => void }) {
   const nearTreatmentTarget = Math.hypot(worldRef.current.player.x - mission.goal.x, worldRef.current.player.y - mission.goal.y) <= (mission.interactionRadius ?? 82)
   const collected = new Set(worldRef.current.items.filter(item => item.collected).map(item => item.id))
   const missionOptions = Object.values(MISSIONS)
+  const openHospitalRun = () => {
+    hospitalWasPausedRef.current = paused
+    if (!paused) changePaused(true)
+    setHospitalRunOpen(true)
+  }
+  const closeHospitalRun = () => {
+    setHospitalRunOpen(false)
+    if (!hospitalWasPausedRef.current) changePaused(false)
+  }
+  const completeHospitalRun = () => setProgress(current => {
+    if (current.hospitalRunComplete) return current
+    const updated = { ...current, xp: current.xp + 150, hospitalRunComplete: true }
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(updated))
+    return updated
+  })
 
   return <section className="quest-page" aria-label="PeerCare Health Quest">
     <div className="quest-page-inner">
@@ -208,6 +226,11 @@ export default function HealthQuest({ back }: { back: () => void }) {
             <span className="quest-mission-state">{locked ? 'LOCKED' : selectedMission === option.id ? 'PLAYING' : 'PLAY'}</span>
           </button>
         })}
+        <button className="quest-mission-card quest-hospital-card" disabled={!progress.hospitalRunUnlocked} aria-label={progress.hospitalRunUnlocked ? 'Play Hospital Supply Run' : 'Hospital Supply Run locked; complete Nia Needs a Helping Hand first'} onClick={openHospitalRun}>
+          <span className="quest-mission-art hospital-mission-art"><i>+</i><b>H</b></span>
+          <span className="quest-mission-copy"><small>{progress.hospitalRunUnlocked ? 'LEVEL 04 · HOSPITAL RUN' : 'LOCKED · COMPLETE LEVEL 03'}</small><b>Hospital Supply Run</b><em>Race the courier bots through four connected hospital areas.</em></span>
+          <span className="quest-mission-state">{!progress.hospitalRunUnlocked ? 'LOCKED' : progress.hospitalRunComplete ? 'REPLAY' : 'PLAY'}</span>
+        </button>
       </section>
 
       <div className="quest-objective"><span className="quest-objective-icon"><Sparkles size={17}/></span><span><b>YOUR MISSION</b><small>{mission.objective}</small></span><span className="quest-counter">{game.collected}<i>/</i>{mission.items.length} <small>ITEMS</small></span></div>
@@ -253,6 +276,7 @@ export default function HealthQuest({ back }: { back: () => void }) {
       </section>
 
       <footer className="quest-help-row"><span><i className="quest-sink-pulse"/>Collect every item, then follow the glowing arrow to your goal.</span><span>For play and learning · Not medical advice</span></footer>
+      {hospitalRunOpen && <HospitalRunMission onBack={closeHospitalRun} onComplete={completeHospitalRun}/>}
     </div>
   </section>
 }
