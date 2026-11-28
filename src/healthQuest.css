@@ -431,9 +431,9 @@
   .quest-intro-scrim { padding:10px; }
   .quest-intro-card { width:min(100%,390px); }
   .quest-controls-row { padding:9px 8px calc(11px + env(safe-area-inset-bottom)); }
-  .quest-mobile-pad { grid-template-columns:repeat(3,44px); grid-template-rows:repeat(3,42px); gap:4px; }
+  .quest-mobile-pad { width:100%; grid-template-columns:repeat(3,44px) minmax(24px,1fr) 54px; grid-template-rows:repeat(3,42px); gap:4px; }
   .quest-mobile-pad button { border-radius:13px; }
-  .quest-mobile-pad .pad-run { width:48px; height:44px; margin-left:3px; }
+  .quest-mobile-pad .pad-run { width:54px; height:54px; margin:0; }
   .quest-wash-hud { justify-content:center; }
 }
 
@@ -444,8 +444,8 @@
   .quest-level-pill { font-size:7px; }
   .quest-hud-stats { max-width:104px; gap:4px; }
   .quest-score { padding:4px 5px; }
-  .quest-mobile-pad { grid-template-columns:repeat(3,40px); grid-template-rows:repeat(3,38px); }
-  .quest-mobile-pad .pad-run { width:43px; height:40px; }
+  .quest-mobile-pad { grid-template-columns:repeat(3,40px) minmax(20px,1fr) 48px; grid-template-rows:repeat(3,38px); }
+  .quest-mobile-pad .pad-run { width:48px; height:48px; }
 }
 
 @media (max-width:760px) and (orientation:landscape) {

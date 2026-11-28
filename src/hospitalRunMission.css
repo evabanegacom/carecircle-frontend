@@ -1,17 +1,17 @@
-.hospital-run-overlay { position:fixed; z-index:10000; inset:0; overflow:auto; padding:clamp(9px,2.5vw,25px); color:#244257; background:radial-gradient(ellipse at 10% 0,#daf3ee 0,transparent 36%),linear-gradient(155deg,#eef7f8,#e7eef7 58%,#f5efe4); }
+.hospital-run-overlay { position:fixed; z-index:10000; inset:0; overflow:auto; padding:clamp(9px,2.5vw,25px); color:#244257; background:radial-gradient(ellipse at 9% 2%,#ffc98c 0,transparent 35%),radial-gradient(ellipse at 92% 14%,#c5f1c4 0,transparent 32%),radial-gradient(ellipse at 78% 92%,#ffd0dc 0,transparent 35%),linear-gradient(145deg,#fff3c9,#f3dbff 56%,#d5f4ec); }
 .hospital-run-shell { width:min(100%,1250px); min-height:calc(100dvh - 2 * clamp(9px,2.5vw,25px)); margin:0 auto; }
 .hospital-run-topbar { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:36px; color:#416c79; }
 .hospital-back { display:inline-flex; align-items:center; gap:7px; padding:6px 0; border:0; color:#426e78; background:transparent; font-size:11px; font-weight:800; }.hospital-back:hover { color:#1b4d5f; }
 .hospital-run-brand { display:flex; align-items:center; gap:6px; color:#4c8186; font-size:9px; font-weight:950; letter-spacing:.08em; }.hospital-level { padding:6px 9px; border:1px solid #c8dedb; border-radius:999px; color:#4b7c7d; background:#faffff; font-size:8px; font-weight:900; letter-spacing:.08em; }
 .hospital-run-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:10px 0 13px; }.hospital-run-heading>div:first-child>span { color:#5d9a98; font-size:8px; font-weight:950; letter-spacing:.15em; }.hospital-run-heading h1 { margin:3px 0 4px; color:#214a66; font:600 clamp(25px,4vw,36px)/1 var(--serif); }.hospital-run-heading p { max-width:740px; margin:0; color:#637f8a; font-size:10px; line-height:1.5; }
 .hospital-story-chip { display:flex; flex:none; align-items:center; gap:9px; padding:10px 13px; border:1px solid #d0e2e0; border-radius:13px; color:#388d91; background:#fbffff; }.hospital-story-chip span { display:grid; gap:2px; }.hospital-story-chip b { color:#426a77; font-size:9px; }.hospital-story-chip small { color:#7c9299; font-size:8px; }
-.hospital-game-card { position:relative; overflow:hidden; border:2px solid #b3e2e2; border-radius:19px; background:#faffff; box-shadow:0 14px 42px #2a64721e; }
+.hospital-game-card { position:relative; overflow:hidden; border:2px solid #f6b871; border-radius:19px; background:#fff9df; box-shadow:0 14px 42px #9b5d3b2e; }
 .hospital-game-hud { position:relative; z-index:1; display:flex; align-items:center; gap:12px; min-height:61px; padding:8px 13px; border-bottom:1px solid #cbe5e7; background:linear-gradient(100deg,#f7ffff,#edf8fc); }
 .hospital-hud-title { display:flex; flex:none; align-items:center; gap:8px; min-width:150px; color:#2c8c92; }.hospital-hud-title>span { display:grid; gap:2px; }.hospital-hud-title b { color:#3e6678; font-size:9px; letter-spacing:.08em; }.hospital-hud-title small { color:#78909c; font-size:8px; }
 .hospital-pack-track { display:flex; align-items:center; gap:7px; margin:auto; }.hospital-pack-track>span { display:grid; width:32px; height:32px; place-items:center; border:1px solid #bfd4df; border-radius:10px; color:#7e97a6; background:#fff; font-size:9px; font-weight:900; }.hospital-pack-track i { display:grid; width:100%; height:100%; place-items:center; border-radius:9px; font-style:normal; }.hospital-pack-track .is-secured { border-color:#73c9ae; color:#fff; background:linear-gradient(145deg,#58c59e,#349b90); box-shadow:0 0 0 2px #bcebdc; }
 .hospital-timer { display:flex; flex:none; align-items:center; gap:5px; padding:7px 9px; border-radius:999px; color:#486b85; background:#e5eff8; font-size:11px; font-weight:950; font-variant-numeric:tabular-nums; }.hospital-timer.is-urgent { color:#fff; background:#d44b5e; animation:hospital-timer-pulse .7s ease-in-out infinite alternate; }@keyframes hospital-timer-pulse { to { box-shadow:0 0 0 4px #ee718355; } }
 .hospital-pause { display:grid; flex:none; width:34px; height:34px; place-items:center; border:1px solid #b8dce8; border-radius:10px; color:#327b8d; background:#fff; }.hospital-pause:disabled { opacity:.45; }
-.hospital-stage { position:relative; width:100%; aspect-ratio:16/9; min-height:360px; max-height:660px; overflow:hidden; background:#dcebee; }.hospital-phaser { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }.hospital-phaser canvas { display:block; }
+.hospital-stage { position:relative; width:100%; aspect-ratio:16/9; min-height:360px; max-height:660px; overflow:hidden; background:#ffdfac; }.hospital-phaser { position:absolute; inset:0; width:100%; height:100%; touch-action:none; }.hospital-phaser canvas { display:block; }
 .hospital-zone-chip { position:absolute; top:12px; left:13px; display:flex; align-items:center; gap:7px; padding:7px 10px; border:1px solid #fff; border-radius:999px; color:#315e75; background:#f7ffffe8; box-shadow:0 4px 14px #36556818; font-size:8px; font-weight:950; letter-spacing:.08em; pointer-events:none; }.hospital-zone-chip>span { width:7px; height:7px; border-radius:50%; background:#58be9b; box-shadow:0 0 0 3px #c9f0e0; }
 .hospital-deliver-chip { position:absolute; top:12px; left:50%; display:flex; align-items:center; gap:7px; padding:8px 11px; border:1px solid #bde7cf; border-radius:999px; color:#397c5e; background:#f2fff5ee; box-shadow:0 4px 14px #36556818; font-size:9px; font-weight:850; transform:translateX(-50%); }
 .hospital-race-message { position:absolute; right:12px; bottom:12px; max-width:min(52%,440px); padding:8px 11px; border:1px solid #fff2c5; border-radius:11px; color:#fff; background:#274e69e8; box-shadow:0 4px 13px #243d5055; font-size:9px; font-weight:750; line-height:1.4; pointer-events:none; }
@@ -56,7 +56,7 @@
   .hospital-pack-track>span { width:31px; height:31px; }
   .hospital-stage { aspect-ratio:16/9; min-height:0; }
   .hospital-controls { grid-template-columns:minmax(0,1fr) minmax(125px,.9fr); gap:8px; min-height:120px; padding:9px; }
-  .hospital-mobile-pad { grid-template:repeat(3,44px)/repeat(3,44px) 6px 52px; gap:4px; touch-action:none; }
+  .hospital-mobile-pad { width:100%; grid-template:repeat(3,44px)/repeat(3,44px) minmax(24px,1fr) 52px; gap:4px; touch-action:none; }
   .hospital-mobile-pad button { min-width:44px; min-height:44px; border-radius:12px; -webkit-tap-highlight-color:transparent; }
   .hospital-mobile-pad .pad-run { min-width:52px; font-size:10px; }
   .hospital-interact { min-height:46px; padding:7px 5px; font-size:13px; }
@@ -70,7 +70,7 @@
   .hospital-story-chip { display:none; }
   .hospital-stage { aspect-ratio:16/9; }
   .hospital-controls { grid-template-columns:minmax(0,1fr) minmax(116px,.82fr); gap:5px; padding:7px 5px; }
-  .hospital-mobile-pad { grid-template:repeat(3,40px)/repeat(3,40px) 3px 46px; gap:3px; }
+  .hospital-mobile-pad { width:100%; grid-template:repeat(3,40px)/repeat(3,40px) minmax(20px,1fr) 46px; gap:3px; }
   .hospital-mobile-pad button { min-width:40px; min-height:40px; }
   .hospital-mobile-pad .pad-run { min-width:46px; font-size:9px; }
   .hospital-interact span { max-width:76px; font-size:8px; }
@@ -125,6 +125,23 @@
   .hospital-mobile-pad { grid-area:1/1/4/2; }
 }
 /* Keep the mission status in a dedicated bar above the game on phones. */
+@media (max-width:700px) {
+  .hospital-controls { grid-template-columns:minmax(120px,1fr) 42px 46px 52px; grid-template-rows:repeat(3,40px); column-gap:5px; row-gap:0; min-height:0; padding:9px; }
+  .hospital-mobile-pad { grid-area:1/1/4/2; width:120px; grid-template:repeat(3,40px)/repeat(3,40px); gap:0; justify-self:start; }
+  .hospital-mobile-pad .pad-run { display:none; }
+  .hospital-interact { grid-area:2/2; width:42px; min-height:42px; padding:0; }
+  .hospital-interact span,.hospital-shoot span { display:none; }
+  .hospital-shoot { grid-area:2/3; width:46px; min-height:42px; padding:0; }
+  .hospital-controls > .pad-run { display:grid; grid-area:2/4; width:52px; min-width:52px; min-height:52px; place-items:center; justify-self:end; border:1px solid #f0d5a2; border-radius:12px; color:#8e6a36; background:#fff4dd; box-shadow:0 2px 0 #d5e6e9; touch-action:none; user-select:none; font-size:10px; font-weight:950; }
+  .hospital-progress-summary { display:none; }
+}
+@media (max-width:380px) {
+  .hospital-controls { grid-template-columns:minmax(120px,1fr) 40px 42px 48px; column-gap:4px; }
+  .hospital-mobile-pad { width:120px; grid-template:repeat(3,40px)/repeat(3,40px); }
+  .hospital-interact { width:40px; }
+  .hospital-shoot { width:42px; }
+  .hospital-controls > .pad-run { width:48px; min-width:48px; }
+}
 @media (max-width:700px) {
   .hospital-game-card { display:flex; flex-direction:column; }
   .hospital-game-card > .hospital-game-hud { position:relative; inset:auto; order:0; display:grid; width:100%; flex:none; grid-template-columns:minmax(0,1fr) auto auto; grid-template-rows:auto auto; align-items:center; gap:7px 8px; margin:0; padding:8px 10px; }
