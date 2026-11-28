@@ -10,6 +10,8 @@ const FINISH_X = 3610
 const TIME_LIMIT = 90
 const START_X = 130
 const START_Y = 400
+const ROUTE_HALF_HEIGHT = 98
+const PLAYFIELD_TOP = 155
 
 type Controls = { up: boolean; down: boolean; left: boolean; right: boolean; run: boolean }
 type Pack = { id: string; label: string; x: number; y: number; art: string; state: 'available' | 'carried' | 'secured' | 'lost'; carrier: string | null; sprite?: Phaser.GameObjects.Container }
@@ -137,7 +139,7 @@ class HospitalRunScene extends Phaser.Scene {
     this.cameras.main.setBounds(0, 0, LEVEL_LENGTH, HEIGHT)
     this.cameras.main.startFollow(this.player, true, .12, .12)
     this.cameras.main.setDeadzone(330, 170)
-    this.physics.world.setBounds(0, 190, LEVEL_LENGTH, 330)
+    this.physics.world.setBounds(0, 120, LEVEL_LENGTH, 400)
     this.onUpdate(state)
     this.onReady(this)
   }
@@ -183,10 +185,10 @@ class HospitalRunScene extends Phaser.Scene {
   private drawWindingRoute() {
     const floor = this.add.graphics().setDepth(-4)
     const segments = [
-      { x: 0, y: 400, w: 850, h: 184, color: 0xffffdf },
-      { x: 900, y: 305, w: 850, h: 176, color: 0xf7eaff },
-      { x: 1840, y: 430, w: 1010, h: 184, color: 0xe7ffd9 },
-      { x: 2940, y: 320, w: 960, h: 180, color: 0xffe1e5 },
+      { x: 0, y: 400, w: 850, h: 220, color: 0xffffdf },
+      { x: 900, y: 305, w: 850, h: 220, color: 0xf7eaff },
+      { x: 1840, y: 430, w: 1010, h: 220, color: 0xe7ffd9 },
+      { x: 2940, y: 320, w: 960, h: 220, color: 0xffe1e5 },
     ]
     for (const segment of segments) {
       floor.fillStyle(segment.color, 1)
@@ -197,9 +199,9 @@ class HospitalRunScene extends Phaser.Scene {
       floor.strokeRoundedRect(segment.x + 8, segment.y - segment.h / 2 + 8, segment.w - 16, segment.h - 16, 22)
     }
     for (const bend of [
-      { x: 830, y: 350, r: 125, color: 0xf6fbf5 },
-      { x: 1770, y: 368, r: 142, color: 0xf4f8ff },
-      { x: 2860, y: 375, r: 145, color: 0xf6fff4 },
+      { x: 830, y: 350, r: 145, color: 0xffffdf },
+      { x: 1770, y: 368, r: 162, color: 0xf7eaff },
+      { x: 2860, y: 375, r: 165, color: 0xe7ffd9 },
     ]) {
       floor.fillStyle(bend.color, 1)
       floor.fillCircle(bend.x, bend.y, bend.r)
@@ -461,7 +463,7 @@ class HospitalRunScene extends Phaser.Scene {
     const nextX = Phaser.Math.Clamp(this.player.x + dx * speed * dt, 38, LEVEL_LENGTH - 35)
     const routeY = routeCenter(nextX)
     this.player.x = nextX
-    this.player.y = Phaser.Math.Clamp(this.player.y + dy * speed * dt, routeY - 76, routeY + 76)
+    this.player.y = Phaser.Math.Clamp(this.player.y + dy * speed * dt, PLAYFIELD_TOP, routeY + ROUTE_HALF_HEIGHT)
     if (dx) this.facingX = Math.sign(dx)
     state.playerX = this.player.x
     state.playerY = this.player.y
@@ -496,16 +498,16 @@ class HospitalRunScene extends Phaser.Scene {
       if (rival.stunnedFor > 0) {
         rival.stunnedFor = Math.max(0, rival.stunnedFor - dt)
         rival.view?.setAlpha(rival.stunnedFor > 0 ? .52 : 1)
-        rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - 76, routeCenter(rival.x) + 76)
+        rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - ROUTE_HALF_HEIGHT, routeCenter(rival.x) + ROUTE_HALF_HEIGHT)
         rival.view?.setPosition(rival.x, rival.y)
         continue
       }
       if (!rival.packId) {
         const target = state.packs.filter(pack => pack.state === 'available').sort((a, b) => Math.hypot(a.x - rival.x, a.y - rival.y) - Math.hypot(b.x - rival.x, b.y - rival.y))[0]
-        if (!target) { rival.x += rival.speed * dt; rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - 76, routeCenter(rival.x) + 76); rival.view?.setPosition(rival.x, rival.y); continue }
+        if (!target) { rival.x += rival.speed * dt; rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - ROUTE_HALF_HEIGHT, routeCenter(rival.x) + ROUTE_HALF_HEIGHT); rival.view?.setPosition(rival.x, rival.y); continue }
         const rx = target.x - rival.x; const ry = target.y - rival.y; const length = Math.max(1, Math.hypot(rx, ry))
         rival.x += rx / length * rival.speed * dt; rival.y += ry / length * rival.speed * dt
-        rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - 76, routeCenter(rival.x) + 76)
+        rival.y = Phaser.Math.Clamp(rival.y, routeCenter(rival.x) - ROUTE_HALF_HEIGHT, routeCenter(rival.x) + ROUTE_HALF_HEIGHT)
         if (length < 35) {
           target.state = 'carried'; target.carrier = rival.id; rival.packId = target.id
           if (target.sprite) this.tweens.killTweensOf(target.sprite)
@@ -538,7 +540,7 @@ class HospitalRunScene extends Phaser.Scene {
       const vy = this.player.y - virus.y
       const distance = Math.max(1, Math.hypot(vx, vy))
       virus.x += vx / distance * virus.speed * dt
-      virus.y = Phaser.Math.Clamp(virus.y + vy / distance * virus.speed * dt, routeCenter(virus.x) - 76, routeCenter(virus.x) + 76)
+      virus.y = Phaser.Math.Clamp(virus.y + vy / distance * virus.speed * dt, PLAYFIELD_TOP + 28, routeCenter(virus.x) + ROUTE_HALF_HEIGHT)
       virus.view?.setPosition(virus.x, virus.y).setDepth(virus.y + 30)
       if (distance < 51 && this.virusInvulnerability <= 0) {
         this.playTone(155, .28, 'sawtooth', .09)
