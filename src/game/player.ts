@@ -1,4 +1,4 @@
-import { canOccupy } from './collision'
+import { canPlayerOccupy } from './collision'
 import { emitParticles } from './effects'
 import type { QuestWorld } from './types'
 
@@ -20,8 +20,8 @@ export function updatePlayer(world: QuestWorld, dt: number) {
   const speed = world.running ? 310 : 205
   const nextX = player.x + dx * speed * dt
   const nextY = player.y + dy * speed * dt
-  if (canOccupy(nextX, player.y)) player.x = nextX
-  if (canOccupy(player.x, nextY)) player.y = nextY
+  if (canPlayerOccupy(nextX, player.y)) player.x = nextX
+  if (canPlayerOccupy(player.x, nextY)) player.y = nextY
   player.walkTime += dt * (world.running ? 15 : 10)
   player.direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')
   // A steady, readable trail gives every run a clear sense of movement.
